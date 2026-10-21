@@ -1,0 +1,36 @@
+.shell { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+
+.topbar {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.brand {
+  display: flex; align-items: center; gap: .9rem;
+  .logo {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 1.4rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+    color: #0b0d14;
+  }
+  h1 { font-size: 1.35rem; }
+  p { margin: .1rem 0 0; color: var(--muted); font-size: .9rem; }
+}
+.controls { display: flex; gap: .75rem; flex-wrap: wrap; align-items: flex-end; }
+.control {
+  display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: var(--muted);
+  > span { display: flex; justify-content: space-between; gap: .75rem; }
+  select { min-width: 240px; }
+  &.key { min-width: 320px; }
+  .key-row { display: flex; gap: .4rem; }
+}
+
+.tabs {
+  display: inline-flex; gap: .25rem; padding: .25rem; margin-bottom: 1rem;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  button { border: none; background: transparent; color: var(--muted); font-weight: 600; }
+  button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 0 var(--line); }
+}
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); gap: 1.25rem; align-items: start; }
+@media (max-width: 980px) { .layout { grid-template-columns: 1fr; } .control.key { min-width: 0; width: 100%; } }
+
+.foot { margin-top: 2rem; color: var(--muted); font-size: .8rem; text-align: center; }

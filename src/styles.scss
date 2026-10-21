@@ -1,1 +1,92 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #0b0d14;
+  --surface: #141826;
+  --surface-2: #0f1220;
+  --line: #262b40;
+  --text: #e8eaf2;
+  --muted: #8b91a8;
+  --code: #b9c6ff;
+  --accent: #8ab4f8;
+  --accent-2: #c58af9;
+  --accent-3: #f28b82;
+  --ok: #81c995;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(1200px 600px at 10% -10%, #1b2446 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, #2a1b46 0%, transparent 55%), var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.45;
+}
+code { font-family: var(--mono); font-size: .9em; color: var(--code); }
+a { color: var(--accent); }
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .5rem .9rem;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, transform .05s;
+  &:hover:not(:disabled) { border-color: var(--accent); }
+  &:active:not(:disabled) { transform: translateY(1px); }
+  &:disabled { opacity: .5; cursor: not-allowed; }
+  &.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0b0d14;
+    border: none;
+    font-weight: 700;
+    padding: .7rem 1.4rem;
+  }
+  &.ghost { background: transparent; }
+  &.chip { border-radius: 999px; padding: .4rem .85rem; font-size: .85rem; }
+  &.icon { padding: .3rem .55rem; line-height: 1; }
+}
+
+input[type='text'], input[type='password'], textarea, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .6rem .8rem;
+  width: 100%;
+  outline: none;
+  &:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+}
+textarea { resize: vertical; min-height: 3rem; font-family: inherit; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem 1.5rem;
+}
+.panel-head {
+  margin-bottom: 1rem;
+  h2 { font-size: 1.15rem; }
+  p { margin: .25rem 0 0; color: var(--muted); font-size: .9rem; }
+}
+.field {
+  display: block;
+  margin-top: 1rem;
+  > span { display: block; margin-bottom: .4rem; font-weight: 600; font-size: .9rem; }
+  small { color: var(--muted); font-weight: 400; margin-left: .4rem; }
+}
+.presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+.toggle { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .9rem; cursor: pointer; input { accent-color: var(--accent); } }
+.stream-status { margin: .5rem 0 0; color: var(--ok); font-family: var(--mono); font-size: .8rem; }

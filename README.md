@@ -1,59 +1,31 @@
-# GeminiTts
+# Gemini TTS Playground
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.3.
+An Angular 22 demo app for showcasing the Gemini text-to-speech API (the `v1beta/interactions` endpoint) in a talk.
 
-## Development server
-
-To start a local development server, run:
+## Run it
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200, paste a Gemini API key from https://aistudio.google.com/apikey in the top-right box, and press **Speak**.
 
-## Code scaffolding
+The key lives only in this browser's `localStorage` and every request goes straight from the browser to `generativelanguage.googleapis.com`. That is fine for a live demo and wrong for production, where the key belongs on a server.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## What the demo shows
 
-```bash
-ng generate component component-name
-```
+- **Single voice** – one transcript, one of the 30 prebuilt voices, a `style` annotation for delivery, and inline tags such as `<laugh>` or `<short pause>`. Each voice card has a ▶ button that plays a short sample.
+- **Conversation** – two named speakers with their own voices, a list of turns with optional per-turn style, sent in one request with `mode: "conversational"`.
+- **Request body** – every panel has a collapsible view of the exact JSON that gets posted, with a copy button, so you can show the API shape on stage.
+- **Output** – each clip appears with an audio player, latency, duration, size, sample rate and model, plus a WAV download.
+- **Streaming** – a toggle sends `stream: true` and plays raw 16-bit PCM chunks through the Web Audio API as they arrive.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Where the code is
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+| File | Purpose |
+| --- | --- |
+| `src/app/core/gemini-tts.service.ts` | Builds request bodies, calls the API, parses unary and streaming responses |
+| `src/app/core/audio.utils.ts` | Base64 decoding, WAV wrapping for raw PCM, gap-free streaming player |
+| `src/app/core/catalog.ts` | Models, voices, presets and expressive tags |
+| `src/app/features/` | The single-voice, conversation, results and request-preview components |

@@ -1,0 +1,64 @@
+<section class="panel">
+  <header class="panel-head">
+    <h2>Conversation</h2>
+    <p>Up to two speakers in one request. Each turn carries its own <code>speaker</code> and optional <code>style</code>.</p>
+  </header>
+
+  <div class="presets">
+    @for (p of presets; track p.label; let i = $index) {
+      <button type="button" class="chip" (click)="applyPreset(i)">{{ p.label }}</button>
+    }
+  </div>
+
+  <div class="speakers">
+    @for (s of speakers(); track $index; let i = $index) {
+      <div class="speaker" [class.a]="i === 0" [class.b]="i === 1">
+        <label>
+          <span>Speaker {{ i + 1 }}</span>
+          <input type="text" [value]="s.name" (input)="setSpeaker(i === 0 ? 0 : 1, { name: $any($event.target).value })" />
+        </label>
+        <label>
+          <span>Voice</span>
+          <select [value]="s.voice" (change)="setSpeaker(i === 0 ? 0 : 1, { voice: $any($event.target).value })">
+            @for (v of voices; track v.name) {
+              <option [value]="v.name" [selected]="v.name === s.voice">{{ v.name }} — {{ v.character }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+  </div>
+
+  <div class="turns">
+    @for (t of turns(); track $index; let i = $index) {
+      <div class="turn" [class.a]="t.speaker === speakers()[0].name" [class.b]="t.speaker === speakers()[1].name">
+        <div class="turn-head">
+          <select [value]="t.speaker" (change)="updateTurn(i, { speaker: $any($event.target).value })">
+            @for (s of speakers(); track s.name) {
+              <option [value]="s.name" [selected]="s.name === t.speaker">{{ s.name }}</option>
+            }
+          </select>
+          <input class="style" type="text" placeholder="style (optional)" [value]="t.style ?? ''" (input)="updateTurn(i, { style: $any($event.target).value })" />
+          <button type="button" class="icon" (click)="removeTurn(i)" title="Remove turn">✕</button>
+        </div>
+        <textarea rows="2" [value]="t.text" (input)="updateTurn(i, { text: $any($event.target).value })" placeholder="What they say…"></textarea>
+      </div>
+    }
+    <button type="button" class="chip" (click)="addTurn()">+ Add turn</button>
+  </div>
+
+  <div class="actions">
+    <label class="toggle">
+      <input type="checkbox" [checked]="stream()" (change)="stream.set($any($event.target).checked)" />
+      <span>Stream audio</span>
+    </label>
+    <button type="button" class="primary" [disabled]="busy() || turns().length === 0" (click)="speak()">
+      @if (busy()) { Generating… } @else { Speak conversation }
+    </button>
+  </div>
+  @if (streamStatus(); as s) {
+    <p class="stream-status">{{ s }}</p>
+  }
+
+  <app-request-preview [body]="body()" />
+</section>

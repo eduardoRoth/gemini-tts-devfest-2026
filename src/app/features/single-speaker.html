@@ -1,0 +1,57 @@
+<section class="panel">
+  <header class="panel-head">
+    <h2>Single voice</h2>
+    <p>One transcript, one voice. Delivery is steered with a <code>style</code> annotation and inline tags.</p>
+  </header>
+
+  <div class="presets">
+    @for (p of presets; track p.label; let i = $index) {
+      <button type="button" class="chip" (click)="applyPreset(i)">{{ p.label }}</button>
+    }
+  </div>
+
+  <label class="field">
+    <span>Transcript <small>read verbatim, so keep stage directions out of it</small></span>
+    <textarea #area rows="4" [value]="text()" (input)="text.set(area.value)"></textarea>
+  </label>
+
+  <div class="tags">
+    <span class="tags-label">Insert tag</span>
+    @for (t of tags; track t) {
+      <button type="button" class="tag" (click)="insertTag(t, area)">{{ t }}</button>
+    }
+  </div>
+
+  <label class="field">
+    <span>Style <small>speech_metadata.style: emotion, pace, tone</small></span>
+    <input type="text" [value]="style()" (input)="style.set($any($event.target).value)" placeholder="e.g. whispered urgently" />
+  </label>
+
+  <div class="field">
+    <span>Voice <small>{{ voices.length }} prebuilt voices · click ▶ to hear a sample</small></span>
+    <div class="voice-grid">
+      @for (v of voices; track v.name) {
+        <div class="voice" [class.selected]="voice() === v.name" (click)="voice.set(v.name)">
+          <span class="voice-name">{{ v.name }}</span>
+          <span class="voice-char">{{ v.character }}</span>
+          <button type="button" class="play" [disabled]="busy()" (click)="preview(v.name); $event.stopPropagation()" title="Preview {{ v.name }}">▶</button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="actions">
+    <label class="toggle">
+      <input type="checkbox" [checked]="stream()" (change)="stream.set($any($event.target).checked)" />
+      <span>Stream audio (plays while it is still generating)</span>
+    </label>
+    <button type="button" class="primary" [disabled]="busy() || !text().trim()" (click)="speak()">
+      @if (busy()) { Generating… } @else { Speak }
+    </button>
+  </div>
+  @if (streamStatus(); as s) {
+    <p class="stream-status">{{ s }}</p>
+  }
+
+  <app-request-preview [body]="body()" />
+</section>

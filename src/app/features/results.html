@@ -1,0 +1,42 @@
+<aside class="results">
+  <header class="panel-head">
+    <h2>Output</h2>
+    <p>Newest first. Latency is time to first byte (streaming: time to first audio chunk).</p>
+  </header>
+
+  @if (tts.error(); as err) {
+    <div class="error">{{ err }}</div>
+  }
+
+  @if (tts.busy()) {
+    <div class="generating"><span class="dot"></span> Talking to Gemini…</div>
+  }
+
+  @if (tts.history().length === 0 && !tts.busy()) {
+    <p class="empty">Nothing generated yet. Pick a preset and hit <strong>Speak</strong>.</p>
+  }
+
+  @for (r of tts.history(); track r.id; let first = $first) {
+    <article class="result" [class.latest]="first">
+      <div class="result-head">
+        <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversation' : 'single' }}</span>
+        @if (r.streamed) { <span class="badge stream">streamed</span> }
+        <span class="label" [title]="r.label">{{ r.label }}</span>
+        <time>{{ r.createdAt | date: 'HH:mm:ss' }}</time>
+      </div>
+      <audio controls preload="metadata" [src]="r.url" [autoplay]="first && !r.streamed"></audio>
+      <dl class="stats">
+        <div><dt>Latency</dt><dd>{{ r.latencyMs | number: '1.0-0' }} ms</dd></div>
+        <div><dt>Audio</dt><dd>{{ r.seconds | number: '1.1-1' }} s</dd></div>
+        <div><dt>Size</dt><dd>{{ r.bytes / 1024 | number: '1.0-0' }} KB</dd></div>
+        <div><dt>Rate</dt><dd>{{ r.sampleRate / 1000 | number: '1.0-0' }} kHz</dd></div>
+        <div><dt>Model</dt><dd>{{ r.model }}</dd></div>
+        <div><dt>MIME</dt><dd>{{ r.mime }}</dd></div>
+      </dl>
+      <div class="result-actions">
+        <button type="button" (click)="download(r)">Download WAV</button>
+        <button type="button" class="ghost" (click)="remove(r)">Remove</button>
+      </div>
+    </article>
+  }
+</aside>
