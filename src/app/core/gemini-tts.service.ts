@@ -119,7 +119,7 @@ export class GeminiTtsService {
 
   async speak(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }): Promise<TtsResult | null> {
     if (!this.apiKey()) {
-      this.error.set('No API key. Set GEMINI_API_KEY in .env or paste one in the box at the top right.');
+      this.error.set('No hay API key. Define GEMINI_API_KEY en .env o pega una en la caja de arriba a la derecha.');
       return null;
     }
     this.busy.set(true);
@@ -149,7 +149,7 @@ export class GeminiTtsService {
     if (!res.ok) throw new Error(await this.describeError(res));
     const json = await res.json();
     const audio = this.findLastAudio(json);
-    if (!audio) throw new Error('The response contained no audio block.');
+    if (!audio) throw new Error('La respuesta no contenía ningún bloque de audio.');
     const bytes = base64ToBytes(audio.data);
     const wav = toWavBlob(bytes, audio.mime_type);
     return this.makeResult(meta, body, wav.blob, audio.mime_type ?? 'audio/wav', wav.sampleRate, wav.seconds, latencyMs, false);
@@ -162,7 +162,7 @@ export class GeminiTtsService {
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await this.describeError(res));
-    if (!res.body) throw new Error('Streaming is not supported by this browser.');
+    if (!res.body) throw new Error('Este navegador no soporta streaming.');
 
     const player = new PcmStreamPlayer(24000);
     const chunks: Uint8Array[] = [];
@@ -189,7 +189,7 @@ export class GeminiTtsService {
       chunks.push(bytes);
       player.push(bytes);
       const total = chunks.reduce((n, c) => n + c.length, 0);
-      this.streamStatus.set(`${chunks.length} chunks · ${(total / 48000).toFixed(1)}s of audio received`);
+      this.streamStatus.set(`${chunks.length} fragmentos · ${(total / 48000).toFixed(1)}s de audio recibidos`);
     };
 
     while (true) {
@@ -218,7 +218,7 @@ export class GeminiTtsService {
       pcm.set(c, off);
       off += c.length;
     }
-    if (pcm.length === 0) throw new Error('The stream ended without any audio.');
+    if (pcm.length === 0) throw new Error('El stream terminó sin audio.');
     const wav = pcm16ToWav(pcm, 24000);
     return this.makeResult(meta, body, new Blob([wav as BlobPart], { type: 'audio/wav' }), mime, 24000, pcm.length / 48000, firstChunkMs ?? performance.now() - started, true);
   }

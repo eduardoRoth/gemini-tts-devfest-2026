@@ -61,9 +61,9 @@ export class SingleSpeaker {
     this.voice.set(voice);
     const body = this.tts.buildSingleBody({
       model: this.settings.model(),
-      text: `Hi, I'm ${voice}. This is what I sound like.`,
+      text: `Hola, soy ${voice}. Así es como sueno.`,
       voice,
     });
-    await this.tts.speak(body, { kind: 'single', label: `Preview · ${voice}` });
+    await this.tts.speak(body, { kind: 'single', label: `Muestra · ${voice}` });
   }
 }

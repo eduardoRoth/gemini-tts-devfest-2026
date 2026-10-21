@@ -1,39 +1,41 @@
 # Gemini TTS Playground
 
-An Angular 22 demo app for showcasing the Gemini text-to-speech API (the `v1beta/interactions` endpoint) in a talk.
+App demo en Angular 22 para mostrar la API de texto a voz de Gemini (el endpoint `v1beta/interactions`) en una charla.
 
-## Run it
+## Cómo correrla
 
 ```bash
 npm install
 npm start
 ```
 
-Open http://localhost:4200 and press **Speak**.
+Abre http://localhost:4200 y pulsa **Hablar**.
 
 ## API key
 
-Get a key at https://aistudio.google.com/apikey. There are two ways to give it to the app:
+Consigue una key en https://aistudio.google.com/apikey. Hay dos formas de dársela a la app:
 
-1. **Environment variable.** Copy `.env.example` to `.env` and set `GEMINI_API_KEY`, or export it in your shell. `npm start` and `npm run build` run `scripts/set-env.mjs` first, which writes the key into `src/environments/environment.ts`. The shell variable wins over `.env`. That file and `.env` are git-ignored.
-2. **The input box.** Whatever you paste into the API key box at the top right overrides the env key and is kept in this browser's `localStorage`. Clear the box to fall back to the env key.
+1. **Variable de entorno.** Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts`. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`.
+2. **La caja de texto.** Lo que pegues en la caja de API key arriba a la derecha sobreescribe la key de entorno y se guarda en el `localStorage` de este navegador. Vacía la caja para volver a la key de entorno.
 
-The label next to the box tells you which one is in use. Either way the key ends up in the browser and every request goes straight to `generativelanguage.googleapis.com`. That is fine for a live demo and wrong for production, where the key belongs on a server.
+La etiqueta junto a la caja indica cuál se está usando. En ambos casos la key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
 
-## What the demo shows
+## Qué muestra el demo
 
-- **Single voice** – one transcript, one of the 30 prebuilt voices, a `style` annotation for delivery, and inline tags such as `<laugh>` or `<short pause>`. Each voice card has a ▶ button that plays a short sample.
-- **Conversation** – two named speakers with their own voices, a list of turns with optional per-turn style, sent in one request with `mode: "conversational"`.
-- **Request body** – every panel has a collapsible view of the exact JSON that gets posted, with a copy button, so you can show the API shape on stage.
-- **Output** – each clip appears with an audio player, latency, duration, size, sample rate and model, plus a WAV download.
-- **Streaming** – a toggle sends `stream: true` and plays raw 16-bit PCM chunks through the Web Audio API as they arrive.
+- **Una voz**: un texto, una de las 30 voces predefinidas, una anotación `style` para la entonación y etiquetas inline como `<laugh>` o `<short pause>`. Cada tarjeta de voz tiene un botón ▶ que reproduce una muestra corta.
+- **Conversación**: dos hablantes con nombre y voz propia, una lista de turnos con estilo opcional por turno, enviados en una sola petición con `mode: "conversational"`.
+- **Cuerpo de la petición**: cada panel tiene una vista plegable del JSON exacto que se envía, con botón de copiar, para enseñar la forma de la API en el escenario.
+- **Resultados**: cada clip aparece con reproductor, latencia, duración, tamaño, frecuencia de muestreo y modelo, además de descarga en WAV.
+- **Streaming**: un interruptor envía `stream: true` y reproduce los fragmentos PCM de 16 bits con la Web Audio API conforme llegan.
 
-## Where the code is
+Las etiquetas inline (`<laugh>`, `<short pause>`, etc.) se mantienen en inglés porque es lo que la documentación recomienda incluso para textos en otros idiomas.
 
-| File | Purpose |
+## Dónde está el código
+
+| Archivo | Propósito |
 | --- | --- |
-| `src/app/core/gemini-tts.service.ts` | Builds request bodies, calls the API, parses unary and streaming responses |
-| `src/app/core/audio.utils.ts` | Base64 decoding, WAV wrapping for raw PCM, gap-free streaming player |
-| `src/app/core/catalog.ts` | Models, voices, presets and expressive tags |
-| `scripts/set-env.mjs` | Turns `GEMINI_API_KEY` into `src/environments/environment.ts` before start/build |
-| `src/app/features/` | The single-voice, conversation, results and request-preview components |
+| `src/app/core/gemini-tts.service.ts` | Construye las peticiones, llama a la API y parsea respuestas unarias y en streaming |
+| `src/app/core/audio.utils.ts` | Decodificación base64, envoltura WAV para PCM crudo, reproductor de streaming sin cortes |
+| `src/app/core/catalog.ts` | Modelos, voces, presets y etiquetas expresivas |
+| `scripts/set-env.mjs` | Convierte `GEMINI_API_KEY` en `src/environments/environment.ts` antes de start/build |
+| `src/app/features/` | Los componentes de una voz, conversación, resultados y vista previa de la petición |

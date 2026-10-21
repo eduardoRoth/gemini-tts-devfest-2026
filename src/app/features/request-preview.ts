@@ -6,9 +6,9 @@ import { Component, computed, input, signal } from '@angular/core';
   template: `
     <details class="request" [open]="open()" (toggle)="open.set($any($event.target).open)">
       <summary>
-        <span>Request body</span>
+        <span>Cuerpo de la petición</span>
         <small>POST https://generativelanguage.googleapis.com/v1beta/interactions</small>
-        <button type="button" class="copy" (click)="copy(); $event.preventDefault()">{{ copied() ? 'Copied' : 'Copy' }}</button>
+        <button type="button" class="copy" (click)="copy(); $event.preventDefault()">{{ copied() ? 'Copiado' : 'Copiar' }}</button>
       </summary>
       <pre><code>{{ json() }}</code></pre>
     </details>

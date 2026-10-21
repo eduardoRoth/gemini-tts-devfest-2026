@@ -1,7 +1,7 @@
 <aside class="results">
   <header class="panel-head">
-    <h2>Output</h2>
-    <p>Newest first. Latency is time to first byte (streaming: time to first audio chunk).</p>
+    <h2>Resultados</h2>
+    <p>Los más recientes primero. La latencia es el tiempo hasta el primer byte (en streaming: hasta el primer fragmento de audio).</p>
   </header>
 
   @if (tts.error(); as err) {
@@ -9,33 +9,33 @@
   }
 
   @if (tts.busy()) {
-    <div class="generating"><span class="dot"></span> Talking to Gemini…</div>
+    <div class="generating"><span class="dot"></span> Hablando con Gemini…</div>
   }
 
   @if (tts.history().length === 0 && !tts.busy()) {
-    <p class="empty">Nothing generated yet. Pick a preset and hit <strong>Speak</strong>.</p>
+    <p class="empty">Aún no has generado nada. Elige un preset y pulsa <strong>Hablar</strong>.</p>
   }
 
   @for (r of tts.history(); track r.id; let first = $first) {
     <article class="result" [class.latest]="first">
       <div class="result-head">
-        <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversation' : 'single' }}</span>
-        @if (r.streamed) { <span class="badge stream">streamed</span> }
+        <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversación' : 'una voz' }}</span>
+        @if (r.streamed) { <span class="badge stream">streaming</span> }
         <span class="label" [title]="r.label">{{ r.label }}</span>
         <time>{{ r.createdAt | date: 'HH:mm:ss' }}</time>
       </div>
       <audio controls preload="metadata" [src]="r.url" [autoplay]="first && !r.streamed"></audio>
       <dl class="stats">
-        <div><dt>Latency</dt><dd>{{ r.latencyMs | number: '1.0-0' }} ms</dd></div>
+        <div><dt>Latencia</dt><dd>{{ r.latencyMs | number: '1.0-0' }} ms</dd></div>
         <div><dt>Audio</dt><dd>{{ r.seconds | number: '1.1-1' }} s</dd></div>
-        <div><dt>Size</dt><dd>{{ r.bytes / 1024 | number: '1.0-0' }} KB</dd></div>
-        <div><dt>Rate</dt><dd>{{ r.sampleRate / 1000 | number: '1.0-0' }} kHz</dd></div>
-        <div><dt>Model</dt><dd>{{ r.model }}</dd></div>
+        <div><dt>Tamaño</dt><dd>{{ r.bytes / 1024 | number: '1.0-0' }} KB</dd></div>
+        <div><dt>Frecuencia</dt><dd>{{ r.sampleRate / 1000 | number: '1.0-0' }} kHz</dd></div>
+        <div><dt>Modelo</dt><dd>{{ r.model }}</dd></div>
         <div><dt>MIME</dt><dd>{{ r.mime }}</dd></div>
       </dl>
       <div class="result-actions">
-        <button type="button" (click)="download(r)">Download WAV</button>
-        <button type="button" class="ghost" (click)="remove(r)">Remove</button>
+        <button type="button" (click)="download(r)">Descargar WAV</button>
+        <button type="button" class="ghost" (click)="remove(r)">Quitar</button>
       </div>
     </article>
   }

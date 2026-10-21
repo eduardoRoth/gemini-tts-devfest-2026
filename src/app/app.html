@@ -4,13 +4,13 @@
       <span class="logo">✦</span>
       <div>
         <h1>Gemini TTS Playground</h1>
-        <p>Text-to-speech with the Gemini Interactions API, from Angular</p>
+        <p>Texto a voz con la Interactions API de Gemini, desde Angular</p>
       </div>
     </div>
 
     <div class="controls">
       <label class="control">
-        <span>Model</span>
+        <span>Modelo</span>
         <select [value]="settings.model()" (change)="settings.setModel($any($event.target).value)">
           @for (m of settings.models; track m.id) {
             <option [value]="m.id" [selected]="m.id === settings.model()">{{ m.label }}</option>
@@ -21,9 +21,9 @@
         <span>
           API key
           @switch (tts.keySource()) {
-            @case ('env') { <em class="source env">using GEMINI_API_KEY</em> }
-            @case ('input') { <em class="source">override{{ tts.envKey ? ', env key ignored' : '' }}</em> }
-            @default { <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one</a> }
+            @case ('env') { <em class="source env">usando GEMINI_API_KEY</em> }
+            @case ('input') { <em class="source">manual{{ tts.envKey ? ', se ignora la de env' : '' }}</em> }
+            @default { <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">consigue una</a> }
           }
         </span>
         <span class="key-row">
@@ -31,19 +31,19 @@
             [type]="showKey() ? 'text' : 'password'"
             [value]="tts.overrideKey()"
             (change)="tts.setApiKey($any($event.target).value)"
-            [placeholder]="tts.envKey ? 'Paste a key to override the env one' : 'AIza…'"
+            [placeholder]="tts.envKey ? 'Pega una key para sobreescribir la de env' : 'AIza…'"
             autocomplete="off"
             spellcheck="false"
           />
-          <button type="button" class="ghost" (click)="showKey.set(!showKey())">{{ showKey() ? 'Hide' : 'Show' }}</button>
+          <button type="button" class="ghost" (click)="showKey.set(!showKey())">{{ showKey() ? 'Ocultar' : 'Mostrar' }}</button>
         </span>
       </label>
     </div>
   </header>
 
   <nav class="tabs">
-    <button type="button" [class.active]="tab() === 'single'" (click)="setTab('single')">Single voice</button>
-    <button type="button" [class.active]="tab() === 'conversation'" (click)="setTab('conversation')">Conversation</button>
+    <button type="button" [class.active]="tab() === 'single'" (click)="setTab('single')">Una voz</button>
+    <button type="button" [class.active]="tab() === 'conversation'" (click)="setTab('conversation')">Conversación</button>
   </nav>
 
   <main class="layout">
@@ -57,6 +57,6 @@
   </main>
 
   <footer class="foot">
-    Audio is generated client-side against <code>generativelanguage.googleapis.com</code> with a key from <code>GEMINI_API_KEY</code> or this browser's localStorage. Demo only, never ship a key to the browser in production.
+    El audio se genera desde el navegador contra <code>generativelanguage.googleapis.com</code> con una key de <code>GEMINI_API_KEY</code> o del localStorage de este navegador. Es solo un demo: nunca envíes una key al navegador en producción.
   </footer>
 </div>
