@@ -18,13 +18,20 @@
         </select>
       </label>
       <label class="control key">
-        <span>API key <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one</a></span>
+        <span>
+          API key
+          @switch (tts.keySource()) {
+            @case ('env') { <em class="source env">using GEMINI_API_KEY</em> }
+            @case ('input') { <em class="source">override{{ tts.envKey ? ', env key ignored' : '' }}</em> }
+            @default { <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">get one</a> }
+          }
+        </span>
         <span class="key-row">
           <input
             [type]="showKey() ? 'text' : 'password'"
-            [value]="tts.apiKey()"
+            [value]="tts.overrideKey()"
             (change)="tts.setApiKey($any($event.target).value)"
-            placeholder="AIza…"
+            [placeholder]="tts.envKey ? 'Paste a key to override the env one' : 'AIza…'"
             autocomplete="off"
             spellcheck="false"
           />
@@ -50,6 +57,6 @@
   </main>
 
   <footer class="foot">
-    Audio is generated client-side against <code>generativelanguage.googleapis.com</code> with the key stored in this browser's localStorage. Demo only, never ship a key to the browser in production.
+    Audio is generated client-side against <code>generativelanguage.googleapis.com</code> with a key from <code>GEMINI_API_KEY</code> or this browser's localStorage. Demo only, never ship a key to the browser in production.
   </footer>
 </div>

@@ -9,9 +9,16 @@ npm install
 npm start
 ```
 
-Open http://localhost:4200, paste a Gemini API key from https://aistudio.google.com/apikey in the top-right box, and press **Speak**.
+Open http://localhost:4200 and press **Speak**.
 
-The key lives only in this browser's `localStorage` and every request goes straight from the browser to `generativelanguage.googleapis.com`. That is fine for a live demo and wrong for production, where the key belongs on a server.
+## API key
+
+Get a key at https://aistudio.google.com/apikey. There are two ways to give it to the app:
+
+1. **Environment variable.** Copy `.env.example` to `.env` and set `GEMINI_API_KEY`, or export it in your shell. `npm start` and `npm run build` run `scripts/set-env.mjs` first, which writes the key into `src/environments/environment.ts`. The shell variable wins over `.env`. That file and `.env` are git-ignored.
+2. **The input box.** Whatever you paste into the API key box at the top right overrides the env key and is kept in this browser's `localStorage`. Clear the box to fall back to the env key.
+
+The label next to the box tells you which one is in use. Either way the key ends up in the browser and every request goes straight to `generativelanguage.googleapis.com`. That is fine for a live demo and wrong for production, where the key belongs on a server.
 
 ## What the demo shows
 
@@ -28,4 +35,5 @@ The key lives only in this browser's `localStorage` and every request goes strai
 | `src/app/core/gemini-tts.service.ts` | Builds request bodies, calls the API, parses unary and streaming responses |
 | `src/app/core/audio.utils.ts` | Base64 decoding, WAV wrapping for raw PCM, gap-free streaming player |
 | `src/app/core/catalog.ts` | Models, voices, presets and expressive tags |
+| `scripts/set-env.mjs` | Turns `GEMINI_API_KEY` into `src/environments/environment.ts` before start/build |
 | `src/app/features/` | The single-voice, conversation, results and request-preview components |

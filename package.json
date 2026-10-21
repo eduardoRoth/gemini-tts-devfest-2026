@@ -3,9 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "set-env": "node scripts/set-env.mjs",
+    "prestart": "npm run set-env",
     "start": "ng serve",
+    "prebuild": "npm run set-env",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
+    "pretest": "npm run set-env",
     "test": "ng test"
   },
   "private": true,

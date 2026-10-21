@@ -18,6 +18,7 @@
 .control {
   display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: var(--muted);
   > span { display: flex; justify-content: space-between; gap: .75rem; }
+  .source { font-style: normal; color: var(--muted); &.env { color: var(--ok); } }
   select { min-width: 240px; }
   &.key { min-width: 320px; }
   .key-row { display: flex; gap: .4rem; }

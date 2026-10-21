@@ -1,4 +1,5 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { base64ToBytes, PcmStreamPlayer, pcm16ToWav, toWavBlob } from './audio.utils';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
@@ -56,7 +57,15 @@ interface ContentItem {
 
 @Injectable({ providedIn: 'root' })
 export class GeminiTtsService {
-  readonly apiKey = signal<string>(localStorage.getItem(STORAGE_KEY) ?? '');
+  /** Key typed into the UI. Persisted in localStorage; empty means "use the env key". */
+  readonly overrideKey = signal<string>(localStorage.getItem(STORAGE_KEY) ?? '');
+  /** Key baked in at build time from GEMINI_API_KEY (see scripts/set-env.mjs). */
+  readonly envKey = environment.geminiApiKey;
+  /** Effective key: the UI override wins, otherwise the env key. */
+  readonly apiKey = computed(() => this.overrideKey() || this.envKey);
+  readonly keySource = computed<'input' | 'env' | 'none'>(() =>
+    this.overrideKey() ? 'input' : this.envKey ? 'env' : 'none',
+  );
   readonly history = signal<TtsResult[]>([]);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
@@ -64,8 +73,10 @@ export class GeminiTtsService {
   readonly streamStatus = signal<string | null>(null);
 
   setApiKey(key: string): void {
-    this.apiKey.set(key.trim());
-    localStorage.setItem(STORAGE_KEY, key.trim());
+    const k = key.trim();
+    this.overrideKey.set(k);
+    if (k) localStorage.setItem(STORAGE_KEY, k);
+    else localStorage.removeItem(STORAGE_KEY);
   }
 
   /** Build the exact JSON the API receives. Shown in the UI for the talk. */
@@ -108,7 +119,7 @@ export class GeminiTtsService {
 
   async speak(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }): Promise<TtsResult | null> {
     if (!this.apiKey()) {
-      this.error.set('Add your Gemini API key first (top right).');
+      this.error.set('No API key. Set GEMINI_API_KEY in .env or paste one in the box at the top right.');
       return null;
     }
     this.busy.set(true);
