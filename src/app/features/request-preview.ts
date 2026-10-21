@@ -14,15 +14,15 @@ import { Component, computed, input, signal } from '@angular/core';
     </details>
   `,
   styles: `
-    .request { margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
-    summary { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; cursor: pointer; font-weight: 600; list-style: none; }
+    .request { margin-top: 1.4rem; border: var(--stroke) solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); overflow: hidden; }
+    summary { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem; cursor: pointer; font-weight: 700; list-style: none; }
     summary::-webkit-details-marker { display: none; }
-    summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+    summary::before { content: '{'; color: var(--yellow); font-weight: 700; font-size: 1.2rem; transition: transform .15s; }
     details[open] summary::before { transform: rotate(90deg); }
-    summary small { color: var(--muted); font-weight: 400; font-family: var(--mono); font-size: .75rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .copy { font-size: .75rem; }
-    pre { margin: 0; padding: 0 1rem 1rem; overflow: auto; font-size: .8rem; line-height: 1.5; max-height: 360px; }
-    code { font-family: var(--mono); color: var(--code); }
+    summary small { color: var(--muted); font-weight: 500; font-family: var(--mono); font-size: .72rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .copy { font-size: .75rem; padding: .3rem .8rem; }
+    pre { margin: 0; padding: .5rem 1rem 1rem; overflow: auto; font-size: .8rem; line-height: 1.5; max-height: 360px; border-top: var(--stroke) solid var(--line); background: var(--surface); }
+    code { font-family: var(--mono); color: var(--code); background: none; padding: 0; }
   `,
 })
 export class RequestPreview {

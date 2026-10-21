@@ -1,19 +1,22 @@
 .tags {
-  display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .5rem;
-  .tags-label { color: var(--muted); font-size: .8rem; margin-right: .25rem; }
-  .tag { font-family: var(--mono); font-size: .75rem; padding: .25rem .55rem; border-radius: 6px; color: var(--code); }
+  display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .6rem;
+  .tags-label { color: var(--muted); font-size: .8rem; font-weight: 600; margin-right: .25rem; }
+  .tag { font-family: var(--mono); font-size: .75rem; padding: .25rem .65rem; background: var(--p-blue); border-radius: 8px; &:hover:not(:disabled) { background: var(--h-blue); } }
 }
-.voice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.voice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .55rem; }
 .voice {
   position: relative; display: flex; flex-direction: column; gap: .1rem;
-  padding: .55rem 2.2rem .55rem .75rem; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface-2); cursor: pointer; transition: border-color .12s, background .12s;
-  &:hover { border-color: var(--accent); }
-  &.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); }
-  .voice-name { font-weight: 600; font-size: .9rem; }
+  padding: .6rem 2.3rem .6rem .8rem; border: var(--stroke) solid var(--line-soft); border-radius: var(--radius-sm);
+  background: var(--surface); cursor: pointer; transition: border-color .12s, background .12s, transform .08s;
+  &:hover { border-color: var(--line); background: var(--p-yellow); }
+  &.selected { border-color: var(--line); background: var(--yellow); box-shadow: 3px 3px 0 var(--black); }
+  .voice-name { font-weight: 700; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .voice-char { color: var(--muted); font-size: .75rem; }
+  &.selected .voice-char { color: var(--black); }
   .play {
-    position: absolute; right: .4rem; top: 50%; transform: translateY(-50%);
-    width: 26px; height: 26px; padding: 0; border-radius: 50%; font-size: .65rem; display: grid; place-items: center;
+    position: absolute; right: .45rem; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: .65rem; display: grid; place-items: center;
+    background: var(--surface); border-color: var(--line);
+    &:hover:not(:disabled) { background: var(--h-green); }
   }
 }
