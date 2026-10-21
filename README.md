@@ -13,12 +13,9 @@ Abre http://localhost:4200 y pulsa **Hablar**.
 
 ## API key
 
-Consigue una key en https://aistudio.google.com/apikey. Hay dos formas de dársela a la app:
+Consigue una key en https://aistudio.google.com/apikey. Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts`. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`.
 
-1. **Variable de entorno.** Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts`. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`.
-2. **La caja de texto.** Lo que pegues en la caja de API key arriba a la derecha sobreescribe la key de entorno y se guarda en el `localStorage` de este navegador. Vacía la caja para volver a la key de entorno.
-
-La etiqueta junto a la caja indica cuál se está usando. En ambos casos la key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
+La cabecera indica si la key se cargó. Si cambias la key tienes que reiniciar `npm start`, porque se incrusta al compilar. La key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
 
 ## Qué muestra el demo
 

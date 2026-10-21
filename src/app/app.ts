@@ -17,7 +17,6 @@ export class App {
   protected readonly tts = inject(GeminiTtsService);
   protected readonly settings = inject(SettingsStore);
   protected readonly tab = signal<Tab>('single');
-  protected readonly showKey = signal(false);
 
   protected setTab(t: Tab): void {
     this.tab.set(t);

@@ -32,27 +32,10 @@
           }
         </select>
       </label>
-      <label class="control key">
-        <span>
-          API key
-          @switch (tts.keySource()) {
-            @case ('env') { <em class="source env">usando GEMINI_API_KEY</em> }
-            @case ('input') { <em class="source">manual{{ tts.envKey ? ', se ignora la de env' : '' }}</em> }
-            @default { <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">consigue una</a> }
-          }
-        </span>
-        <span class="key-row">
-          <input
-            [type]="showKey() ? 'text' : 'password'"
-            [value]="tts.overrideKey()"
-            (change)="tts.setApiKey($any($event.target).value)"
-            [placeholder]="tts.envKey ? 'Pega una key para sobreescribir la de env' : 'AIza…'"
-            autocomplete="off"
-            spellcheck="false"
-          />
-          <button type="button" class="ghost" (click)="showKey.set(!showKey())">{{ showKey() ? 'Ocultar' : 'Mostrar' }}</button>
-        </span>
-      </label>
+      <span class="control status" [class.ok]="tts.hasKey" [class.missing]="!tts.hasKey">
+        <span>API key</span>
+        <span class="source">{{ tts.hasKey ? 'GEMINI_API_KEY cargada' : 'falta GEMINI_API_KEY' }}</span>
+      </span>
     </div>
   </header>
 
@@ -72,6 +55,6 @@
   </main>
 
   <footer class="foot">
-    El audio se genera desde el navegador contra <code>generativelanguage.googleapis.com</code> con una key de <code>GEMINI_API_KEY</code> o del localStorage de este navegador. Es solo un demo: nunca envíes una key al navegador en producción.
+    El audio se genera desde el navegador contra <code>generativelanguage.googleapis.com</code> con la key de <code>GEMINI_API_KEY</code> incrustada al compilar. Es solo un demo: nunca envíes una key al navegador en producción.
   </footer>
 </div>

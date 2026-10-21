@@ -1,9 +1,8 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { base64ToBytes, PcmStreamPlayer, pcm16ToWav, toWavBlob } from './audio.utils';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
-const STORAGE_KEY = 'gemini-tts-demo.apiKey';
 
 export interface SpeechTurn {
   speaker?: string;
@@ -57,27 +56,14 @@ interface ContentItem {
 
 @Injectable({ providedIn: 'root' })
 export class GeminiTtsService {
-  /** Key typed into the UI. Persisted in localStorage; empty means "use the env key". */
-  readonly overrideKey = signal<string>(localStorage.getItem(STORAGE_KEY) ?? '');
   /** Key baked in at build time from GEMINI_API_KEY (see scripts/set-env.mjs). */
-  readonly envKey = environment.geminiApiKey;
-  /** Effective key: the UI override wins, otherwise the env key. */
-  readonly apiKey = computed(() => this.overrideKey() || this.envKey);
-  readonly keySource = computed<'input' | 'env' | 'none'>(() =>
-    this.overrideKey() ? 'input' : this.envKey ? 'env' : 'none',
-  );
+  readonly apiKey = environment.geminiApiKey;
+  readonly hasKey = !!this.apiKey;
   readonly history = signal<TtsResult[]>([]);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
   /** Progress text while streaming (chunks received, seconds buffered). */
   readonly streamStatus = signal<string | null>(null);
-
-  setApiKey(key: string): void {
-    const k = key.trim();
-    this.overrideKey.set(k);
-    if (k) localStorage.setItem(STORAGE_KEY, k);
-    else localStorage.removeItem(STORAGE_KEY);
-  }
 
   /** Build the exact JSON the API receives. Shown in the UI for the talk. */
   buildSingleBody(req: SingleSpeakerRequest, stream = false): InteractionsBody {
@@ -118,8 +104,8 @@ export class GeminiTtsService {
   }
 
   async speak(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }): Promise<TtsResult | null> {
-    if (!this.apiKey()) {
-      this.error.set('No hay API key. Define GEMINI_API_KEY en .env o pega una en la caja de arriba a la derecha.');
+    if (!this.apiKey) {
+      this.error.set('No hay API key. Define GEMINI_API_KEY en .env o en tu shell y reinicia `npm start`.');
       return null;
     }
     this.busy.set(true);
@@ -142,7 +128,7 @@ export class GeminiTtsService {
   private async runUnary(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }, started: number): Promise<TtsResult> {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey() },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
       body: JSON.stringify(body),
     });
     const latencyMs = performance.now() - started;
@@ -158,7 +144,7 @@ export class GeminiTtsService {
   private async runStreaming(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }, started: number): Promise<TtsResult> {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey() },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await this.describeError(res));
