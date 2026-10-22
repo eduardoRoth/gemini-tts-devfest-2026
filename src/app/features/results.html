@@ -29,13 +29,17 @@
         <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversación' : 'una voz' }}</span>
         @if (r.streamInfo; as si) { <span class="badge stream" title="Primer fragmento a los {{ si.firstChunkMs | number: '1.0-0' }} ms">streaming · {{ si.chunks }} fragmentos</span> }
         <time>{{ r.createdAt | date: 'HH:mm:ss' }}</time>
+        <span class="icons">
+          <button type="button" class="icon-btn" (click)="download(r)" aria-label="Descargar WAV" title="Descargar WAV">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="icon-btn danger" (click)="remove(r)" aria-label="Quitar resultado" title="Quitar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </span>
       </div>
       <p class="label">{{ r.label }}</p>
       <audio controls preload="metadata" [src]="r.url" [autoplay]="first && !r.streamed"></audio>
-      <div class="result-actions">
-        <button type="button" (click)="download(r)">Descargar WAV</button>
-        <button type="button" class="ghost" (click)="remove(r)">Quitar</button>
-      </div>
       <div ngAccordionGroup class="details">
         <h4 class="details-head">
           <button type="button" ngAccordionTrigger [panel]="detailPanel" class="details-trigger">
