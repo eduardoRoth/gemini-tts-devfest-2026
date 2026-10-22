@@ -6,6 +6,7 @@
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blue); border: 2px solid var(--black); animation: pulse 1s infinite ease-in-out; }
 @keyframes pulse { 0%, 100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 .empty { color: var(--muted); font-size: .9rem; }
+.results > .stream-status { margin: 0 0 1rem; }
 .result {
   padding: .9rem; border-radius: var(--radius-sm); border: var(--stroke) solid var(--line-soft); background: var(--surface); margin-bottom: .75rem;
   &.latest { border-color: var(--line); box-shadow: var(--shadow); }
