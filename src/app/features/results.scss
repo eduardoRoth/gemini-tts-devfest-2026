@@ -1,7 +1,8 @@
 :host { display: block; position: sticky; top: 1rem; }
 .results { background: var(--surface); border: var(--stroke) solid var(--line); border-radius: var(--radius); padding: 1.4rem 1.6rem; max-height: calc(100vh - 2rem); overflow: auto; }
 .error { padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--p-red); border: var(--stroke) solid var(--red); font-size: .9rem; font-weight: 600; margin-bottom: .75rem; }
-.generating { display: flex; align-items: center; gap: .55rem; color: var(--muted); margin-bottom: .75rem; font-size: .9rem; font-weight: 600; }
+.generating { display: flex; align-items: center; gap: .55rem; color: var(--muted); margin-bottom: .75rem; font-size: .9rem; font-weight: 600; .stream-status { margin: 0; } }
+.generating:has(.stream-status) .dot { background: var(--green); }
 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--blue); border: 2px solid var(--black); animation: pulse 1s infinite ease-in-out; }
 @keyframes pulse { 0%, 100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
 .empty { color: var(--muted); font-size: .9rem; }

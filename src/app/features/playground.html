@@ -30,7 +30,7 @@
           [type]="showKey() ? 'text' : 'password'"
           [value]="tts.overrideKey()"
           (change)="tts.setApiKey($any($event.target).value)"
-          [placeholder]="tts.envKey ? 'Vacío = usar GEMINI_API_KEY' : 'AIza…'"
+          [placeholder]="tts.envKey ? 'Vacío = usar GEMINI_API_KEY' : 'Pega tu API key'"
           autocomplete="off"
           spellcheck="false"
         />
@@ -43,7 +43,7 @@
 @if (tts.keyState() === 'invalid') {
   <div class="key-error">
     <strong>Google rechazó la key {{ tts.keySource() === 'env' ? 'de GEMINI_API_KEY' : 'manual' }}:</strong> {{ tts.keyError() }}
-    <span>Las keys de la Gemini API se crean en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> y empiezan por <code>AIza</code>. Pega una en la caja de API key, o cámbiala en <code>.env</code> y reinicia <code>npm start</code>.</span>
+    <span>Las keys de la Gemini API se crean en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Pega una en la caja de API key, o cámbiala en <code>.env</code> y reinicia <code>npm start</code>.</span>
   </div>
 }
 

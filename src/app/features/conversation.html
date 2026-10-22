@@ -4,12 +4,6 @@
     <p>Hasta dos hablantes en una sola petición. Cada turno lleva su propio <code>speaker</code> y un <code>style</code> opcional.</p>
   </header>
 
-  <div class="presets">
-    @for (p of presets; track p.label; let i = $index) {
-      <button type="button" class="chip" (click)="applyPreset(i)">{{ p.label }}</button>
-    }
-  </div>
-
   <div class="speakers">
     @for (s of speakers(); track $index; let i = $index) {
       <div class="speaker" [class.a]="i === 0" [class.b]="i === 1">
@@ -49,16 +43,13 @@
 
   <div class="actions">
     <label class="toggle">
-      <input type="checkbox" [checked]="stream()" (change)="stream.set($any($event.target).checked)" />
+      <input type="checkbox" [checked]="stream()" (change)="setStream($any($event.target).checked)" />
       <span>Streaming</span>
     </label>
     <button type="button" class="primary" [disabled]="busy() || turns().length === 0" (click)="speak()">
       @if (busy()) { Generando… } @else { Hablar conversación }
     </button>
   </div>
-  @if (streamStatus(); as s) {
-    <p class="stream-status">{{ s }}</p>
-  }
 
   <app-request-preview [body]="body()" />
 </section>

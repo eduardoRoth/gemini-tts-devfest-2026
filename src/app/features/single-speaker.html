@@ -4,54 +4,74 @@
     <p>Un texto, una voz. La entonación se controla con la anotación <code>style</code> y etiquetas inline.</p>
   </header>
 
-  <div class="presets">
-    @for (p of presets; track p.label; let i = $index) {
-      <button type="button" class="chip" (click)="applyPreset(i)">{{ p.label }}</button>
-    }
-  </div>
-
   <label class="field">
     <span>Texto <small>se lee tal cual, así que no incluyas acotaciones</small></span>
     <textarea #area rows="4" [value]="text()" (input)="text.set(area.value)"></textarea>
   </label>
 
-  <div class="tags">
-    <span class="tags-label">Insertar etiqueta</span>
-    @for (t of tags; track t) {
-      <button type="button" class="tag" (click)="insertTag(t, area)">{{ t }}</button>
-    }
-  </div>
-
-  <label class="field">
-    <span>Estilo <small>speech_metadata.style: emoción, ritmo, tono</small></span>
-    <input type="text" [value]="style()" (input)="style.set($any($event.target).value)" placeholder="p. ej. susurrado con urgencia" />
-  </label>
-
   <div class="field">
-    <span>Voz <small>{{ voices.length }} voces predefinidas · pulsa ▶ para escuchar una muestra</small></span>
-    <div class="voice-grid">
-      @for (v of voices; track v.name) {
-        <div class="voice" [class.selected]="voice() === v.name" (click)="voice.set(v.name)">
-          <span class="voice-name">{{ v.name }}</span>
-          <span class="voice-char">{{ v.character }}</span>
-          <button type="button" class="play" [disabled]="busy()" (click)="preview(v.name); $event.stopPropagation()" title="Escuchar {{ v.name }}">▶</button>
-        </div>
+    <span>Insertar etiqueta <small>eventos puntuales dentro del texto; se escriben en inglés</small></span>
+    <div class="tags">
+      @for (t of tags; track t.tag) {
+        <button type="button" class="tag" [title]="t.hint" (click)="insertTag(t.tag, area)">{{ t.tag }}</button>
       }
     </div>
   </div>
 
+  <div class="field">
+    <span>Estilo <small>speech_metadata.style</small></span>
+    <input type="text" [value]="style()" (input)="style.set($any($event.target).value)" placeholder="p. ej. alegre y entusiasta" />
+    <p class="help">
+      Describe en lenguaje natural <strong>cómo</strong> debe sonar durante todo el texto: la emoción (alegre, triste, nervioso),
+      el ritmo (lento, acelerado), el volumen (susurrando, gritando) o un rol (locutor, cuentacuentos). Combínalos como quieras.
+      No pongas aquí quién habla ni el idioma: eso lo deciden la voz y el propio texto.
+    </p>
+    <div class="examples">
+      @for (e of styleExamples; track e.label) {
+        <button type="button" class="chip" (click)="style.set(e.style)"><b>{{ e.label }}:</b> {{ e.style }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="field">
+    <span>Voz <small>30 voces en 5 familias · pulsa ▶ para escuchar una muestra</small></span>
+    @if (selected(); as v) {
+      <div class="selected-voice">
+        Elegida: <strong>{{ v.name }}</strong> · {{ v.timbre }} · {{ v.character }}. {{ v.note }}
+      </div>
+    }
+    @for (g of groups; track g.id) {
+      <section class="group">
+        <header class="group-head">
+          <h3>{{ g.label }}</h3>
+          <p>{{ g.description }} <em>{{ g.useFor }}</em></p>
+        </header>
+        <div class="voice-grid">
+          @for (v of g.voices; track v.name) {
+            <div class="voice" [class.selected]="voice() === v.name" (click)="voice.set(v.name)">
+              <div class="voice-row">
+                <span class="voice-name">{{ v.name }}</span>
+                <span class="timbre" [class.f]="v.timbre === 'femenina'" [class.m]="v.timbre === 'masculina'">{{ v.timbre === 'femenina' ? 'F' : 'M' }}</span>
+                <button type="button" class="play" [disabled]="busy()" (click)="preview(v.name); $event.stopPropagation()" title="Escuchar {{ v.name }}">▶</button>
+              </div>
+              <span class="voice-char">{{ v.character }}</span>
+              <span class="voice-note">{{ v.note }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
   <div class="actions">
     <label class="toggle">
-      <input type="checkbox" [checked]="stream()" (change)="stream.set($any($event.target).checked)" />
+      <input type="checkbox" [checked]="stream()" (change)="setStream($any($event.target).checked)" />
       <span>Streaming (se reproduce mientras se genera)</span>
     </label>
     <button type="button" class="primary" [disabled]="busy() || !text().trim()" (click)="speak()">
       @if (busy()) { Generando… } @else { Hablar }
     </button>
   </div>
-  @if (streamStatus(); as s) {
-    <p class="stream-status">{{ s }}</p>
-  }
 
   <app-request-preview [body]="body()" />
 </section>

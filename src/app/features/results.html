@@ -9,18 +9,25 @@
   }
 
   @if (tts.busy()) {
-    <div class="generating"><span class="dot"></span> Hablando con Gemini…</div>
+    <div class="generating">
+      <span class="dot"></span>
+      @if (tts.streamStatus(); as s) { <span class="stream-status">{{ s }}</span> } @else { Hablando con Gemini… }
+    </div>
+  }
+
+  @if (tts.streamArmed() && !tts.busy()) {
+    <p class="stream-status">Streaming activado: el audio sonará conforme vaya llegando y aquí verás los fragmentos recibidos.</p>
   }
 
   @if (tts.history().length === 0 && !tts.busy()) {
-    <p class="empty">Aún no has generado nada. Elige un preset y pulsa <strong>Hablar</strong>.</p>
+    <p class="empty">Aún no has generado nada. Escribe un texto, elige una voz y pulsa <strong>Hablar</strong>.</p>
   }
 
   @for (r of tts.history(); track r.id; let first = $first) {
     <article class="result" [class.latest]="first">
       <div class="result-head">
         <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversación' : 'una voz' }}</span>
-        @if (r.streamed) { <span class="badge stream">streaming</span> }
+        @if (r.streamInfo; as si) { <span class="badge stream" title="Primer fragmento a los {{ si.firstChunkMs | number: '1.0-0' }} ms">streaming · {{ si.chunks }} fragmentos</span> }
         <span class="label" [title]="r.label">{{ r.label }}</span>
         <time>{{ r.createdAt | date: 'HH:mm:ss' }}</time>
       </div>

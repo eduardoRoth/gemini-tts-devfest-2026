@@ -19,7 +19,6 @@ export class Conversation {
   private readonly tts = inject(GeminiTtsService);
   protected readonly settings = inject(SettingsStore);
   protected readonly voices = VOICES;
-  protected readonly presets = CONVERSATION_PRESETS;
 
   protected readonly speakers = signal<[Speaker, Speaker]>([
     { ...CONVERSATION_PRESETS[0].speakers[0] },
@@ -28,7 +27,11 @@ export class Conversation {
   protected readonly turns = signal<SpeechTurn[]>(CONVERSATION_PRESETS[0].turns.map((t) => ({ ...t })));
   protected readonly stream = signal(false);
   protected readonly busy = this.tts.busy;
-  protected readonly streamStatus = this.tts.streamStatus;
+
+  protected setStream(on: boolean): void {
+    this.stream.set(on);
+    this.tts.streamArmed.set(on);
+  }
 
   protected readonly body = computed(() =>
     this.tts.buildMultiBody(
@@ -40,12 +43,6 @@ export class Conversation {
       this.stream(),
     ),
   );
-
-  protected applyPreset(i: number): void {
-    const p = this.presets[i];
-    this.speakers.set([{ ...p.speakers[0] }, { ...p.speakers[1] }]);
-    this.turns.set(p.turns.map((t) => ({ ...t })));
-  }
 
   protected setSpeaker(idx: 0 | 1, patch: Partial<Speaker>): void {
     const prev = this.speakers()[idx].name;

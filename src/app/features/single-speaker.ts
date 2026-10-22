@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { GeminiTtsService } from '../core/gemini-tts.service';
-import { EXPRESSIVE_TAGS, STYLE_PRESETS, VOICES } from '../core/catalog';
+import { EXPRESSIVE_TAGS, STYLE_EXAMPLES, STYLE_PRESETS, VOICE_GROUPS, VOICES } from '../core/catalog';
 import { SettingsStore } from '../core/settings.store';
 import { RequestPreview } from './request-preview';
 
@@ -14,16 +14,22 @@ export class SingleSpeaker {
   private readonly tts = inject(GeminiTtsService);
   protected readonly settings = inject(SettingsStore);
 
-  protected readonly voices = VOICES;
+  protected readonly groups = VOICE_GROUPS.map((g) => ({ ...g, voices: VOICES.filter((v) => v.group === g.id) }));
   protected readonly tags = EXPRESSIVE_TAGS;
-  protected readonly presets = STYLE_PRESETS;
+  protected readonly styleExamples = STYLE_EXAMPLES;
 
   protected readonly text = signal(STYLE_PRESETS[0].text);
   protected readonly style = signal(STYLE_PRESETS[0].style);
   protected readonly voice = signal(STYLE_PRESETS[0].voice);
   protected readonly stream = signal(false);
   protected readonly busy = this.tts.busy;
-  protected readonly streamStatus = this.tts.streamStatus;
+
+  protected setStream(on: boolean): void {
+    this.stream.set(on);
+    this.tts.streamArmed.set(on);
+  }
+
+  protected readonly selected = computed(() => VOICES.find((v) => v.name === this.voice()));
 
   protected readonly body = computed(() =>
     this.tts.buildSingleBody(
@@ -31,13 +37,6 @@ export class SingleSpeaker {
       this.stream(),
     ),
   );
-
-  protected applyPreset(i: number): void {
-    const p = this.presets[i];
-    this.text.set(p.text);
-    this.style.set(p.style);
-    this.voice.set(p.voice);
-  }
 
   protected insertTag(tag: string, area: HTMLTextAreaElement): void {
     const start = area.selectionStart ?? this.text().length;
@@ -56,7 +55,7 @@ export class SingleSpeaker {
     await this.tts.speak(this.body(), { kind: 'single', label: `${this.voice()} · ${this.text().slice(0, 48)}` });
   }
 
-  /** Quick preview of a voice with a fixed phrase, handy when browsing the grid. */
+  /** Quick preview of a voice with a fixed phrase, handy when browsing the groups. */
   protected async preview(voice: string): Promise<void> {
     this.voice.set(voice);
     const body = this.tts.buildSingleBody({

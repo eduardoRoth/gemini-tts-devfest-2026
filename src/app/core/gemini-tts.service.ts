@@ -38,6 +38,8 @@ export interface TtsResult {
   bytes: number;
   latencyMs: number;
   streamed: boolean;
+  /** For streamed clips: chunks received and time to the first one. */
+  streamInfo?: { chunks: number; firstChunkMs: number };
   request: unknown;
   createdAt: Date;
 }
@@ -109,6 +111,8 @@ export class GeminiTtsService {
   readonly history = signal<TtsResult[]>([]);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);
+  /** True while a panel has its streaming toggle on, so the results panel can say what will happen. */
+  readonly streamArmed = signal(false);
   /** Progress text while streaming (chunks received, seconds buffered). */
   readonly streamStatus = signal<string | null>(null);
 
@@ -222,7 +226,7 @@ export class GeminiTtsService {
       chunks.push(bytes);
       player.push(bytes);
       const total = chunks.reduce((n, c) => n + c.length, 0);
-      this.streamStatus.set(`${chunks.length} fragmentos · ${(total / 48000).toFixed(1)}s de audio recibidos`);
+      this.streamStatus.set(`${chunks.length} fragmentos · ${(total / 48000).toFixed(1)} s de audio recibidos · reproduciendo`);
     };
 
     while (true) {
@@ -241,6 +245,7 @@ export class GeminiTtsService {
     if (buffer.trim()) handleEvent(buffer.startsWith('data:') ? buffer.slice(5) : buffer);
 
     // Let the scheduled audio play out before we tear down the context.
+    this.streamStatus.set(`${chunks.length} fragmentos recibidos · terminando de reproducir`);
     await new Promise((r) => setTimeout(r, player.remaining() * 1000 + 100));
     await player.close();
 
@@ -253,7 +258,9 @@ export class GeminiTtsService {
     }
     if (pcm.length === 0) throw new Error('El stream terminó sin audio.');
     const wav = pcm16ToWav(pcm, 24000);
-    return this.makeResult(meta, body, new Blob([wav as BlobPart], { type: 'audio/wav' }), mime, 24000, pcm.length / 48000, firstChunkMs ?? performance.now() - started, true);
+    const result = this.makeResult(meta, body, new Blob([wav as BlobPart], { type: 'audio/wav' }), mime, 24000, pcm.length / 48000, firstChunkMs ?? performance.now() - started, true);
+    result.streamInfo = { chunks: chunks.length, firstChunkMs: firstChunkMs ?? result.latencyMs };
+    return result;
   }
 
   private makeResult(
