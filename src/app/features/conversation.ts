@@ -1,11 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { GeminiTtsService, SpeechTurn } from '../core/gemini-tts.service';
 import { CONVERSATION_PRESETS, EXPRESSIVE_TAGS, VOICES, Voice } from '../core/catalog';
-import { randomSeed } from '../core/avatar';
 import { SettingsStore } from '../core/settings.store';
 import { RequestPreview } from './request-preview';
 import { Select, SelectOption } from './select';
-import { Avatar } from './avatar';
 
 type Timbre = Voice['timbre'];
 
@@ -13,12 +11,11 @@ interface Speaker {
   name: string;
   voice: string;
   timbre: Timbre;
-  avatar: string;
 }
 
 @Component({
   selector: 'app-conversation',
-  imports: [RequestPreview, Select, Avatar],
+  imports: [RequestPreview, Select],
   templateUrl: './conversation.html',
   styleUrl: './conversation.scss',
 })
@@ -33,8 +30,8 @@ export class Conversation {
   ];
 
   protected readonly speakers = signal<[Speaker, Speaker]>([
-    { ...CONVERSATION_PRESETS[0].speakers[0], timbre: timbreOf(CONVERSATION_PRESETS[0].speakers[0].voice), avatar: randomSeed() },
-    { ...CONVERSATION_PRESETS[0].speakers[1], timbre: timbreOf(CONVERSATION_PRESETS[0].speakers[1].voice), avatar: randomSeed() },
+    { ...CONVERSATION_PRESETS[0].speakers[0], timbre: timbreOf(CONVERSATION_PRESETS[0].speakers[0].voice) },
+    { ...CONVERSATION_PRESETS[0].speakers[1], timbre: timbreOf(CONVERSATION_PRESETS[0].speakers[1].voice) },
   ]);
   protected readonly turns = signal<SpeechTurn[]>(CONVERSATION_PRESETS[0].turns.map((t) => ({ ...t })));
   protected readonly stream = signal(false);
@@ -83,14 +80,6 @@ export class Conversation {
       // Keep existing turns pointing at the renamed speaker.
       this.turns.update((ts) => ts.map((t) => (t.speaker === prev ? { ...t, speaker: patch.name! } : t)));
     }
-  }
-
-  protected rerollAvatar(idx: 0 | 1): void {
-    this.setSpeaker(idx, { avatar: randomSeed() });
-  }
-
-  protected speakerOf(name: string | undefined): Speaker | undefined {
-    return this.speakers().find((s) => s.name === name);
   }
 
   protected speakerIndex(name: string | undefined): 0 | 1 | -1 {

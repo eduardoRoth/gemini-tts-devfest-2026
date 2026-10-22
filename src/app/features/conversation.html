@@ -5,14 +5,10 @@
   </header>
 
   <div class="field">
-    <span>Hablantes <small>nombre, sexo de la voz y voz concreta; el avatar es solo para distinguirlos</small></span>
+    <span>Hablantes <small>nombre, sexo de la voz y voz concreta</small></span>
     <div class="speakers">
       @for (s of speakers(); track $index; let i = $index) {
         <div class="speaker" [class.a]="i === 0" [class.b]="i === 1">
-          <div class="avatar-col">
-            <app-avatar [seed]="s.avatar" [name]="s.name" [size]="56" />
-            <button type="button" class="icon reroll" (click)="rerollAvatar(i === 0 ? 0 : 1)" title="Otro avatar" aria-label="Cambiar avatar">🎲</button>
-          </div>
           <div class="speaker-fields">
             <label>
               <span>Nombre</span>
@@ -38,32 +34,28 @@
       @for (t of turns(); track $index; let i = $index) {
         <article class="turn" [class.a]="speakerIndex(t.speaker) === 0" [class.b]="speakerIndex(t.speaker) === 1">
           <header class="turn-head">
-            @if (speakerOf(t.speaker); as sp) {
-              <app-avatar [seed]="sp.avatar" [name]="sp.name" [size]="36" />
-            }
+            <span class="turn-no">{{ i + 1 }}</span>
             <div class="turn-who">
               <span class="turn-label">Quién habla</span>
               <app-select [options]="speakerOptions()" [value]="t.speaker ?? ''" (valueChange)="updateTurn(i, { speaker: $event })" label="Hablante del turno {{ i + 1 }}" />
             </div>
-            <span class="turn-no">Turno {{ i + 1 }}</span>
+            <label class="turn-how">
+              <span class="turn-label">Cómo lo dice <small>opcional · emoción, ritmo, volumen o rol</small></span>
+              <input type="text" [value]="t.style ?? ''" (input)="updateTurn(i, { style: $any($event.target).value })" placeholder="p. ej. divertida · susurrando · con prisa" />
+            </label>
             <button type="button" class="icon" (click)="removeTurn(i)" title="Quitar turno" aria-label="Quitar turno {{ i + 1 }}">✕</button>
           </header>
 
-          <label class="turn-field">
-            <span class="turn-label">Qué dice <small>se lee tal cual; sin acotaciones entre paréntesis</small></span>
+          <div class="turn-field">
+            <div class="turn-tags">
+              <span class="turn-label">Qué dice <small>se lee tal cual</small></span>
+              <span class="tags-sep">·</span>
+              @for (tag of tags; track tag.tag) {
+                <button type="button" class="tag" [title]="tag.hint" (click)="insertTag(i, tag.tag, area)">{{ tag.tag }}</button>
+              }
+            </div>
             <textarea #area rows="2" [value]="t.text" (input)="updateTurn(i, { text: area.value })" placeholder="Escribe la frase de este turno…"></textarea>
-          </label>
-          <div class="turn-tags">
-            <span class="turn-label">Insertar etiqueta</span>
-            @for (tag of tags; track tag.tag) {
-              <button type="button" class="tag" [title]="tag.hint" (click)="insertTag(i, tag.tag, area)">{{ tag.tag }}</button>
-            }
           </div>
-
-          <label class="turn-field">
-            <span class="turn-label">Cómo lo dice <small>opcional · emoción, ritmo, volumen o rol, solo para este turno</small></span>
-            <input type="text" [value]="t.style ?? ''" (input)="updateTurn(i, { style: $any($event.target).value })" placeholder="p. ej. divertida y un poco sarcástica · susurrando · con prisa" />
-          </label>
         </article>
       }
       <button type="button" class="chip" (click)="addTurn()">+ Agregar turno</button>
