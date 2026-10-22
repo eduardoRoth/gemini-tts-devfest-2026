@@ -373,3 +373,15 @@
 }
 .arrow { color: var(--yellow); font-size: 2.5rem; font-weight: 700; line-height: 1; }
 .gdg { display: inline-flex; align-items: center; gap: 0.6rem; }
+
+/* About slide (the frontmatter class lands on the columns in two-cols, so key on our own classes) */
+.about h1 { font-size: 1.75rem; line-height: 1.15; margin-bottom: .5rem; }
+.about p.bio { font-size: .95rem; line-height: 1.45; margin: 0; }
+.cred { display: flex; align-items: baseline; gap: .5rem; padding: .45rem .8rem; border: 2px solid var(--black); border-radius: 12px; background: #fff; }
+.cred strong { font-size: .95rem; } .cred span { font-size: .85rem; color: #5f6368; }
+.cred.blue { background: var(--p-blue); } .cred.green { background: var(--p-green); } .cred.yellow { background: var(--p-yellow); }
+.label { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #5f6368; margin-bottom: .2rem; }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { margin: .1rem 0; font-size: .95rem; line-height: 1.4; padding-left: 1rem; position: relative; }
+ul.plain li::before { content: '{'; position: absolute; left: 0; color: var(--yellow); font-weight: 700; }
+ul.plain.mono li { font-family: 'Google Sans Code', ui-monospace, monospace; font-size: .85rem; }

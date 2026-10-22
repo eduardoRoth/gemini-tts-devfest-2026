@@ -35,6 +35,63 @@ Bienvenida. Presentarse. Decir que hoy vamos a convertir texto en voz con una AP
 -->
 
 ---
+layout: two-cols
+class: about
+---
+
+<div class="flex flex-wrap gap-2 mb-3">
+  <span class="pill">Eduardo Roth</span>
+  <span class="pill blue">Sr. Software Engineer · HeroDevs · Monterrey, México</span>
+</div>
+
+# I build the web — fast to ship, built to last.
+
+<p class="bio">I'm Eduardo Roth — Google Developer Expert in Angular. Angular, Nx, Ionic, and Capacitor are my daily tools; at HeroDevs I help teams ship new apps and keep long-lived ones running.</p>
+
+<div class="mt-4 flex flex-col gap-2">
+  <div class="cred blue"><strong>Google Developer Expert</strong><span>Angular</span></div>
+  <div class="cred green"><strong>Nx Certified Expert</strong><span>Monorepo tooling</span></div>
+  <div class="cred yellow"><strong>Ionic Developer Expert</strong><span>Cross-platform apps</span></div>
+</div>
+
+::right::
+
+<div class="pl-8 flex flex-col gap-4 h-full justify-center">
+  <div>
+    <div class="label">Community</div>
+    <ul class="plain">
+      <li>GDG Monterrey organizer</li>
+      <li>Angular Community Meetup en Español co-founder</li>
+      <li>Ionic Monterrey organizer</li>
+      <li>ng-conf Champion</li>
+    </ul>
+  </div>
+  <div>
+    <div class="label">Current focus</div>
+    <div class="flex flex-wrap gap-2">
+      <span class="pill red">Angular &amp; Signals</span>
+      <span class="pill">Analog</span>
+      <span class="pill green">JS</span>
+      <span class="pill yellow">Capacitor</span>
+    </div>
+  </div>
+  <div>
+    <div class="label">Find me</div>
+    <ul class="plain mono">
+      <li>github.com/eduardoRoth</li>
+      <li>x.com/eduardoRoth</li>
+      <li>linkedin.com/in/eduardoroth</li>
+      <li>eduardorothhd.medium.com</li>
+      <li>hi@eduardoroth.dev</li>
+    </ul>
+  </div>
+</div>
+
+<!--
+Presentación rápida: quién soy, con qué trabajo a diario y por qué me interesa Angular + APIs de Google. No más de un minuto.
+-->
+
+---
 layout: statement
 ---
 
