@@ -1,0 +1,24 @@
+.suggest { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .6rem .9rem; border-radius: var(--radius-sm); background: var(--p-yellow); border: var(--stroke) solid var(--line); font-size: .88rem; span { flex: 1; } }
+.voice-row { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; .toggle { padding-bottom: .6rem; } }
+.voice-pick { flex: 1; min-width: 260px; max-width: 420px; display: flex; flex-direction: column; gap: .3rem; transition: opacity .15s; .pick-label { font-size: .8rem; font-weight: 700; } &.disabled { opacity: .45; pointer-events: none; } }
+.talk { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.4rem; padding: 1rem; border: var(--stroke) dashed var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.mic {
+  width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; padding: 0; flex: none; touch-action: none; user-select: none;
+  background: var(--yellow); box-shadow: var(--shadow);
+  svg { width: 42px; height: 42px; }
+  &.on { background: var(--red); color: #fff; animation: pulse 1s infinite ease-in-out; box-shadow: 0 0 0 8px color-mix(in srgb, var(--red) 30%, transparent); }
+  &:disabled { box-shadow: none; }
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.talk-status { font-size: .95rem; line-height: 1.45; .mono { font-family: var(--mono); } }
+.error { margin-top: 1rem; padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--p-red); border: var(--stroke) solid var(--red); font-size: .9rem; font-weight: 600; }
+.thread { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.msg {
+  max-width: 85%; padding: .55rem .85rem; border-radius: 14px; border: var(--stroke) solid var(--line);
+  p { margin: .15rem 0 0; font-size: .95rem; }
+  .who { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .meta { display: block; margin-top: .25rem; font-size: .75rem; color: var(--muted); font-style: italic; }
+  &.user { align-self: flex-end; background: var(--p-blue); border-bottom-right-radius: 4px; }
+  &.model { align-self: flex-start; background: var(--surface); border-bottom-left-radius: 4px; }
+}
+.clear { margin-top: .6rem; }

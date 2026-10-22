@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { base64ToBytes, PcmStreamPlayer, pcm16ToWav, toWavBlob } from './audio.utils';
+import { describeApiError } from './api-error';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const MODELS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -101,7 +102,7 @@ export class GeminiTtsService {
         this.keyError.set(null);
       } else {
         this.keyState.set('invalid');
-        this.keyError.set(await this.describeError(res));
+        this.keyError.set(await describeApiError(res));
       }
     } catch (e) {
       this.keyState.set('invalid');
@@ -183,7 +184,7 @@ export class GeminiTtsService {
       body: JSON.stringify(body),
     });
     const latencyMs = performance.now() - started;
-    if (!res.ok) throw new Error(await this.describeError(res));
+    if (!res.ok) throw new Error(await describeApiError(res));
     const json = await res.json();
     const audio = this.findLastAudio(json);
     if (!audio) throw new Error('La respuesta no contenía ningún bloque de audio.');
@@ -198,7 +199,7 @@ export class GeminiTtsService {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey() },
       body: JSON.stringify(body),
     });
-    if (!res.ok) throw new Error(await this.describeError(res));
+    if (!res.ok) throw new Error(await describeApiError(res));
     if (!res.body) throw new Error('Este navegador no soporta streaming.');
 
     const player = new PcmStreamPlayer(24000);
@@ -316,14 +317,5 @@ export class GeminiTtsService {
       return { data: delta['data'], mime_type: (delta['mime_type'] as string) ?? (delta['mimeType'] as string) };
     }
     return this.findLastAudio(json);
-  }
-
-  private async describeError(res: Response): Promise<string> {
-    try {
-      const j = await res.json();
-      return j?.error?.message ?? `${res.status} ${res.statusText}`;
-    } catch {
-      return `${res.status} ${res.statusText}`;
-    }
   }
 }

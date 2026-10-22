@@ -33,7 +33,9 @@ Con cada cambio la app hace una petición ligera a `/v1beta/models` para comprob
 
 - **Una voz**: un texto, una de las 30 voces predefinidas, una anotación `style` para la entonación y etiquetas inline como `<laugh>` o `<short pause>`. Cada tarjeta de voz tiene un botón ▶ que reproduce una muestra corta.
 - **Conversación**: dos hablantes con nombre y voz propia, una lista de turnos con estilo opcional por turno, enviados en una sola petición con `mode: "conversational"`.
-- **Cuerpo de la petición**: cada panel tiene una vista plegable del JSON exacto que se envía, con botón de copiar, para enseñar la forma de la API en el escenario.
+- **Interpreta y habla**: pegas una historia o situación y `gemini-3.8-flash` decide si suena mejor con un narrador o como diálogo de dos voces, reparte el texto en turnos con estilo y etiquetas, y luego el modelo TTS lo lee. Puedes fijar la voz principal o dejar que Gemini elija. El plan generado se muestra antes de hablar.
+- **Platiquemos**: mantienes pulsado el micrófono, hablas, y `gemini-3.8-flash` transcribe el audio y redacta una respuesta corta que el modelo TTS lee siempre en streaming. Eliges la voz de respuesta o activas el modo random para que Gemini decida voz y estilo en cada turno. El panel sugiere `gemini-3.8-flash-lite-tts` por latencia. La conversación se envía como historial sin estado en cada petición.
+- **Cuerpo de la petición**: cada panel tiene una vista plegable del JSON exacto que se envía, con botón de copiar, para enseñar la forma de la API en el escenario. En los modos con modelo de texto también se muestra esa petición, con el audio recortado.
 - **Resultados**: cada clip aparece con reproductor, latencia, duración, tamaño, frecuencia de muestreo y modelo, además de descarga en WAV.
 - **Streaming**: un interruptor envía `stream: true` y reproduce los fragmentos PCM de 16 bits con la Web Audio API conforme llegan.
 
@@ -44,6 +46,7 @@ Las etiquetas inline (`<laugh>`, `<short pause>`, etc.) se mantienen en inglés 
 | Archivo | Propósito |
 | --- | --- |
 | `src/app/core/gemini-tts.service.ts` | Construye las peticiones, llama a la API y parsea respuestas unarias y en streaming |
+| `src/app/core/gemini-text.service.ts` | Llama a `gemini-3.8-flash` con salida JSON: plan de voces para un texto, y transcripción + respuesta para audio |
 | `src/app/core/audio.utils.ts` | Decodificación base64, envoltura WAV para PCM crudo, reproductor de streaming sin cortes |
 | `src/app/core/catalog.ts` | Modelos, voces, presets y etiquetas expresivas |
 | `scripts/set-env.mjs` | Convierte `GEMINI_API_KEY` en `src/environments/environment.ts` antes de start/build |

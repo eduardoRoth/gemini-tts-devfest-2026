@@ -1,0 +1,72 @@
+<section class="panel">
+  <header class="panel-head">
+    <h2>Interpreta y habla</h2>
+    <p>Pega una historia o una situación. <code>{{ textModel }}</code> decide si suena mejor con un narrador o como diálogo, reparte el texto en turnos con su estilo, y luego el modelo TTS lo lee.</p>
+  </header>
+
+  <label class="field">
+    <span>Texto <small>una historia, una escena, un mensaje… en cualquier idioma</small></span>
+    <textarea #area rows="7" [value]="story()" (input)="story.set(area.value)"></textarea>
+  </label>
+
+  <div class="field voice-row">
+    <label class="toggle">
+      <input type="checkbox" [checked]="random()" (change)="random.set($any($event.target).checked)" />
+      <span>Que Gemini elija las voces</span>
+    </label>
+    <div class="voice-pick" [class.disabled]="random()">
+      <span class="pick-label">Voz principal</span>
+      <app-select [options]="voiceOptions" [(value)]="voice" label="Voz principal" [stacked]="true" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <label class="toggle">
+      <input type="checkbox" [checked]="stream()" (change)="setStream($any($event.target).checked)" />
+      <span>Streaming</span>
+    </label>
+    <button type="button" class="primary" [disabled]="busy() || !story().trim()" (click)="interpretAndSpeak()">
+      @switch (phase()) {
+        @case ('reading') { Leyendo el texto… }
+        @case ('speaking') { Generando voz… }
+        @default { Interpretar y hablar }
+      }
+    </button>
+  </div>
+
+  @if (text.error(); as err) {
+    <div class="error">{{ err }}</div>
+  }
+
+  @if (plan(); as p) {
+    <section class="plan">
+      <header class="plan-head">
+        <span class="badge" [class.multi]="p.mode === 'multi'">{{ p.mode === 'multi' ? 'diálogo' : 'narrador' }}</span>
+        <strong>{{ p.title }}</strong>
+        <button type="button" class="chip" [disabled]="busy()" (click)="speakPlan(p)">Volver a hablar</button>
+      </header>
+      <p class="rationale">{{ p.rationale }}</p>
+      <div class="plan-speakers">
+        @for (s of p.speakers; track s.name; let i = $index) {
+          <span class="speaker-pill" [class.a]="i === 0" [class.b]="i === 1">{{ s.name }} · {{ s.voice }}</span>
+        }
+      </div>
+      <ol class="plan-turns">
+        @for (t of p.turns; track $index) {
+          <li [class.a]="t.speaker === p.speakers[0].name" [class.b]="p.speakers[1] && t.speaker === p.speakers[1].name">
+            <span class="who">{{ t.speaker }}</span>
+            <span class="what">{{ t.text }}</span>
+            @if (t.style) { <span class="how">{{ t.style }}</span> }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  @if (text.lastRequest(); as req) {
+    <app-request-preview [body]="req" title="Petición al modelo de texto" />
+  }
+  @if (ttsBody(); as body) {
+    <app-request-preview [body]="body" title="Petición al modelo TTS" />
+  }
+</section>

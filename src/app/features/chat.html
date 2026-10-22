@@ -1,0 +1,72 @@
+<section class="panel">
+  <header class="panel-head">
+    <h2>Platiquemos</h2>
+    <p>Mantén pulsado el micrófono y habla. <code>{{ textModel }}</code> escucha el audio, lo transcribe y responde; el modelo TTS lee la respuesta en streaming para que fluya.</p>
+  </header>
+
+  @if (!usingLite()) {
+    <div class="suggest">
+      <span>Para una conversación ágil conviene el modelo <code>{{ liteTts }}</code>, el de menor latencia.</span>
+      <button type="button" class="chip" (click)="useLite()">Usar Flash-Lite TTS</button>
+    </div>
+  }
+
+  <div class="field voice-row">
+    <label class="toggle">
+      <input type="checkbox" [checked]="random()" (change)="random.set($any($event.target).checked)" />
+      <span>Modo random: Gemini elige la voz y el resto de los detalles</span>
+    </label>
+    <div class="voice-pick" [class.disabled]="random()">
+      <span class="pick-label">Voz con la que te responde</span>
+      <app-select [options]="voiceOptions" [(value)]="voice" label="Voz de respuesta" [stacked]="true" />
+    </div>
+  </div>
+
+  <div class="talk">
+    <button
+      type="button"
+      class="mic"
+      [class.on]="recording()"
+      [disabled]="busy() && !recording()"
+      (pointerdown)="startRecording()"
+      (pointerup)="stopRecording()"
+      (pointerleave)="stopRecording()"
+      (pointercancel)="stopRecording()"
+      (keydown.space)="startRecording(); $event.preventDefault()"
+      (keyup.space)="stopRecording()"
+      aria-label="Mantén pulsado para hablar"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm-7-4a7 7 0 0 0 14 0M12 18v3m-4 0h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="talk-status">
+      @switch (phase()) {
+        @case ('listening') { <strong>Escuchando…</strong> <span class="mono">{{ seconds() }} s</span> · suelta para enviar }
+        @case ('thinking') { <strong>Gemini está pensando…</strong> transcribiendo y redactando la respuesta }
+        @case ('speaking') { <strong>Hablando…</strong> el audio llega en streaming }
+        @default { <strong>Mantén pulsado</strong> el micrófono y habla. También puedes mantener la barra espaciadora con el botón enfocado. }
+      }
+    </div>
+  </div>
+
+  @if (micError(); as err) { <div class="error">{{ err }}</div> }
+  @if (text.error(); as err) { <div class="error">{{ err }}</div> }
+
+  @if (messages().length) {
+    <div class="thread">
+      @for (m of messages(); track $index) {
+        <div class="msg" [class.user]="m.role === 'user'" [class.model]="m.role === 'model'">
+          <span class="who">{{ m.role === 'user' ? 'Tú' : 'Gemini' }}</span>
+          <p>{{ m.text }}</p>
+          @if (m.role === 'model') {
+            <span class="meta">{{ random() ? m.voice : voice() }} · {{ m.style }}</span>
+          }
+        </div>
+      }
+    </div>
+    <button type="button" class="chip clear" (click)="clear()">Empezar de nuevo</button>
+  }
+
+  @if (text.lastRequest(); as req) {
+    <app-request-preview [body]="req" title="Petición al modelo de texto" />
+  }
+</section>

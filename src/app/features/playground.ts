@@ -4,12 +4,14 @@ import { SettingsStore } from '../core/settings.store';
 import { SingleSpeaker } from './single-speaker';
 import { Conversation } from './conversation';
 import { Results } from './results';
+import { Interpret } from './interpret';
+import { Chat } from './chat';
 
-type Tab = 'single' | 'conversation';
+type Tab = 'single' | 'conversation' | 'interpret' | 'chat';
 
 @Component({
   selector: 'app-playground',
-  imports: [SingleSpeaker, Conversation, Results],
+  imports: [SingleSpeaker, Conversation, Results, Interpret, Chat],
   templateUrl: './playground.html',
   styleUrl: './playground.scss',
 })

@@ -6,7 +6,7 @@ import { Component, computed, input, signal } from '@angular/core';
   template: `
     <details class="request" [open]="open()" (toggle)="open.set($any($event.target).open)">
       <summary>
-        <span>Cuerpo de la petición</span>
+        <span>{{ title() }}</span>
         <small>POST https://generativelanguage.googleapis.com/v1beta/interactions</small>
         <button type="button" class="copy" (click)="copy(); $event.preventDefault()">{{ copied() ? 'Copiado' : 'Copiar' }}</button>
       </summary>
@@ -27,6 +27,7 @@ import { Component, computed, input, signal } from '@angular/core';
 })
 export class RequestPreview {
   readonly body = input.required<unknown>();
+  readonly title = input('Cuerpo de la petición');
   protected readonly open = signal(false);
   protected readonly copied = signal(false);
   protected readonly json = computed(() => JSON.stringify(this.body(), null, 2));
