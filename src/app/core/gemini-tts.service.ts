@@ -1,9 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { base64ToBytes, PcmStreamPlayer, pcm16ToWav, toWavBlob } from './audio.utils';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const MODELS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const STORAGE_KEY = 'gemini-tts-demo.apiKey';
 
 export interface SpeechTurn {
   speaker?: string;
@@ -58,20 +59,41 @@ interface ContentItem {
 @Injectable({ providedIn: 'root' })
 export class GeminiTtsService {
   /** Key baked in at build time from GEMINI_API_KEY (see scripts/set-env.mjs). */
-  readonly apiKey = environment.geminiApiKey;
-  readonly hasKey = !!this.apiKey;
-  /** Result of a cheap GET /models made on startup to prove the key works before the demo starts. */
-  readonly keyState = signal<'missing' | 'checking' | 'valid' | 'invalid'>(this.hasKey ? 'checking' : 'missing');
+  readonly envKey = environment.geminiApiKey;
+  /** Key typed into the UI. Persisted in localStorage; empty means "use the env key". */
+  readonly overrideKey = signal<string>(localStorage.getItem(STORAGE_KEY) ?? '');
+  /** Effective key: the UI override wins, otherwise the env key. */
+  readonly apiKey = computed(() => this.overrideKey() || this.envKey);
+  readonly keySource = computed<'input' | 'env' | 'none'>(() =>
+    this.overrideKey() ? 'input' : this.envKey ? 'env' : 'none',
+  );
+  /** Result of a cheap GET /models that proves the effective key works before the demo starts. */
+  readonly keyState = signal<'missing' | 'checking' | 'valid' | 'invalid'>('missing');
   readonly keyError = signal<string | null>(null);
 
   constructor() {
-    if (this.hasKey) void this.validateKey();
+    void this.validateKey();
+  }
+
+  setApiKey(key: string): void {
+    const k = key.trim();
+    this.overrideKey.set(k);
+    if (k) localStorage.setItem(STORAGE_KEY, k);
+    else localStorage.removeItem(STORAGE_KEY);
+    void this.validateKey();
   }
 
   async validateKey(): Promise<void> {
+    const key = this.apiKey();
+    if (!key) {
+      this.keyState.set('missing');
+      this.keyError.set(null);
+      return;
+    }
     this.keyState.set('checking');
     try {
-      const res = await fetch(`${MODELS_ENDPOINT}?pageSize=1`, { headers: { 'x-goog-api-key': this.apiKey } });
+      const res = await fetch(`${MODELS_ENDPOINT}?pageSize=1`, { headers: { 'x-goog-api-key': key } });
+      if (key !== this.apiKey()) return; // the key changed while we waited
       if (res.ok) {
         this.keyState.set('valid');
         this.keyError.set(null);
@@ -129,8 +151,8 @@ export class GeminiTtsService {
   }
 
   async speak(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }): Promise<TtsResult | null> {
-    if (!this.apiKey) {
-      this.error.set('No hay API key. Define GEMINI_API_KEY en .env o en tu shell y reinicia `npm start`.');
+    if (!this.apiKey()) {
+      this.error.set('No hay API key. Define GEMINI_API_KEY en .env o pega una en la caja de API key.');
       return null;
     }
     this.busy.set(true);
@@ -153,7 +175,7 @@ export class GeminiTtsService {
   private async runUnary(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }, started: number): Promise<TtsResult> {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey() },
       body: JSON.stringify(body),
     });
     const latencyMs = performance.now() - started;
@@ -169,7 +191,7 @@ export class GeminiTtsService {
   private async runStreaming(body: InteractionsBody, meta: { kind: 'single' | 'multi'; label: string }, started: number): Promise<TtsResult> {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey() },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await this.describeError(res));

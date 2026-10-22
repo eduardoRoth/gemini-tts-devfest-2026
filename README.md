@@ -22,9 +22,12 @@ Dentro de la presentación: flechas para navegar, `o` para la vista general, `f`
 
 ## API key
 
-Consigue una key en https://aistudio.google.com/apikey. Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts`. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`.
+Consigue una key en https://aistudio.google.com/apikey (empiezan por `AIza`). Hay dos formas de dársela a la app:
 
-Al abrir el playground la app hace una petición ligera a `/v1beta/models` para comprobar la key, y la píldora de la cabecera pasa a «válida» o «rechazada» con el motivo. Las keys válidas empiezan por `AIza`; un token de OAuth o de `gcloud` no sirve. Si cambias la key tienes que reiniciar `npm start`, porque se incrusta al compilar. La key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
+1. **Variable de entorno.** Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts` y avisa si el formato no parece de AI Studio. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`. Si cambias la key tienes que reiniciar `npm start`.
+2. **La caja de API key** en el playground. Lo que pegues ahí sobreescribe la de entorno y se guarda en el `localStorage` de este navegador. Vacía la caja para volver a la de entorno.
+
+Con cada cambio la app hace una petición ligera a `/v1beta/models` para comprobar la key efectiva, y la etiqueta junto a la caja dice si es válida, de dónde viene, y el motivo si Google la rechaza. En ambos casos la key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
 
 ## Qué muestra el demo
 
