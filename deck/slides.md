@@ -433,6 +433,43 @@ Mencionar que el playground tiene el interruptor de streaming. Sólo los modelos
 
 ---
 
+# Dos formas de conversar por voz
+
+<div class="grid grid-cols-2 gap-4 mt-4">
+  <div class="card blue">
+    <h3>Pipeline con la TTS API</h3>
+    <p class="mt-2"><strong>Grabas → texto → voz.</strong> Dos peticiones a <code>/v1beta/interactions</code>: el modelo de texto transcribe y redacta, el modelo TTS lee la respuesta.</p>
+    <ul class="mt-2 text-sm">
+      <li>Hay texto en medio: se ve, se guarda, se modera</li>
+      <li>30 voces, <code>style</code> y etiquetas por respuesta</li>
+      <li>Audio completo al soltar el botón; 2 a 4 s hasta oír algo</li>
+      <li>Por turnos, sin interrupciones</li>
+    </ul>
+  </div>
+  <div class="card yellow">
+    <h3>Live API en tiempo real</h3>
+    <p class="mt-2"><strong>Un WebSocket, audio en ambos sentidos.</strong> <code>gemini-3.8-live</code> escucha PCM de 16 kHz mientras hablas y responde con su propia voz en PCM de 24 kHz.</p>
+    <ul class="mt-2 text-sm">
+      <li>Empieza a procesar antes de que termines</li>
+      <li>Voz fija por sesión; la entonación la decide el modelo</li>
+      <li>Menos de un segundo hasta el primer audio</li>
+      <li>Interrumpible: hablas encima y se calla</li>
+    </ul>
+  </div>
+</div>
+
+<div class="mt-5">
+
+> **Regla rápida:** si necesitas el texto o controlar voz y estilo por respuesta, pipeline. Si lo que importa es la fluidez, Live.
+
+</div>
+
+<!--
+Mostrar primero Platiquemos y luego Tiempo real con la misma pregunta. La diferencia de latencia se nota sola.
+-->
+
+---
+
 # Cosas que conviene saber
 
 <div class="grid grid-cols-2 gap-4 mt-4">

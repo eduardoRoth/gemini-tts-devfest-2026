@@ -6,12 +6,13 @@ import { Conversation } from './conversation';
 import { Results } from './results';
 import { Interpret } from './interpret';
 import { Chat } from './chat';
+import { Live } from './live';
 
-type Tab = 'single' | 'conversation' | 'interpret' | 'chat';
+type Tab = 'single' | 'conversation' | 'interpret' | 'chat' | 'live';
 
 @Component({
   selector: 'app-playground',
-  imports: [SingleSpeaker, Conversation, Results, Interpret, Chat],
+  imports: [SingleSpeaker, Conversation, Results, Interpret, Chat, Live],
   templateUrl: './playground.html',
   styleUrl: './playground.scss',
 })

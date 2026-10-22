@@ -1,0 +1,108 @@
+<section class="panel">
+  <header class="panel-head">
+    <h2>Tiempo real</h2>
+    <p>Un solo WebSocket con audio en los dos sentidos. <code>{{ liveModel }}</code> escucha mientras hablas y contesta con su propia voz, sin pasar por el modelo TTS.</p>
+  </header>
+
+  <div class="field voice-row">
+    <div class="voice-pick" [class.disabled]="connected()">
+      <span class="pick-label">Voz <small>se fija al conectar</small></span>
+      <app-select [options]="voiceOptions" [(value)]="voice" label="Voz de la sesión en vivo" [stacked]="true" />
+    </div>
+    <button type="button" class="primary" [class.hangup]="connected()" (click)="toggle()" [disabled]="live.state() === 'connecting'">
+      @switch (live.state()) {
+        @case ('connecting') { Conectando… }
+        @case ('live') { Colgar }
+        @default { Conectar y hablar }
+      }
+    </button>
+  </div>
+
+  <div class="stage" [class.on]="connected()" [class.speaking]="live.speaking()">
+    <div class="orb" aria-hidden="true"></div>
+    <div class="stage-text">
+      @switch (live.state()) {
+        @case ('idle') { <strong>Desconectado.</strong> Elige una voz y pulsa Conectar. El micrófono queda abierto mientras dure la sesión. }
+        @case ('connecting') { <strong>Abriendo el WebSocket…</strong> y pidiendo permiso de micrófono. }
+        @case ('live') {
+          @if (live.speaking()) { <strong>Gemini está hablando.</strong> Puedes interrumpir: si hablas encima, se calla y te escucha. }
+          @else if (live.muted()) { <strong>Micrófono silenciado.</strong> }
+          @else { <strong>Escuchando.</strong> Habla con normalidad; detecta solo cuándo terminas. }
+        }
+        @case ('error') { <strong>Algo falló.</strong> Revisa el mensaje de abajo y vuelve a conectar. }
+      }
+    </div>
+    @if (connected()) {
+      <label class="toggle mute">
+        <input type="checkbox" [checked]="live.muted()" (change)="live.setMuted($any($event.target).checked)" />
+        <span>Silenciar micrófono</span>
+      </label>
+    }
+  </div>
+
+  @if (live.error(); as err) { <div class="error">{{ err }}</div> }
+
+  @if (connected() || live.messages().length) {
+    <dl class="stats">
+      <div><dt>Última respuesta</dt><dd>{{ live.stats().lastLatencyMs }} ms</dd></div>
+      <div><dt>Turnos</dt><dd>{{ live.stats().turns }}</dd></div>
+      <div><dt>Audio enviado</dt><dd>{{ live.stats().micChunks }} chunks</dd></div>
+      <div><dt>Audio recibido</dt><dd>{{ live.stats().audioChunks }} chunks</dd></div>
+    </dl>
+  }
+
+  @if (live.messages().length || live.liveUserText() || live.liveModelText()) {
+    <div class="thread" #thread>
+      @for (m of live.messages(); track $index) {
+        <div class="msg" [class.user]="m.role === 'user'" [class.model]="m.role === 'model'">
+          <span class="who">{{ m.role === 'user' ? 'Tú' : 'Gemini' }}</span>
+          <p>{{ m.text }}</p>
+          @if (m.latencyMs) { <span class="meta">primer audio a los {{ m.latencyMs }} ms</span> }
+        </div>
+      }
+      @if (live.liveUserText()) {
+        <div class="msg user partial"><span class="who">Tú</span><p>{{ live.liveUserText() }}</p></div>
+      }
+      @if (live.liveModelText()) {
+        <div class="msg model partial"><span class="who">Gemini</span><p>{{ live.liveModelText() }}</p></div>
+      }
+    </div>
+  }
+
+  <section class="compare">
+    <h3>Platiquemos vs. Tiempo real</h3>
+    <p class="compare-intro">Las dos conversan por voz, pero por caminos distintos. Esto es lo que cambia:</p>
+    <div class="compare-grid">
+      <div class="col">
+        <div class="col-head blue">Platiquemos <small>pipeline con la TTS API</small></div>
+        <ul>
+          <li><strong>Tres pasos encadenados:</strong> grabas, <code>{{ textModel }}</code> transcribe y redacta, y el modelo TTS lee la respuesta.</li>
+          <li><strong>Dos peticiones HTTP</strong> a <code>/v1beta/interactions</code> por turno. El audio viaja completo al soltar el botón.</li>
+          <li><strong>Hay texto en medio:</strong> puedes verlo, guardarlo, moderarlo o cambiarlo antes de que suene.</li>
+          <li><strong>Control total de la voz:</strong> las 30 voces, <code>style</code> por respuesta, etiquetas inline, modo random.</li>
+          <li><strong>Latencia:</strong> típicamente 2 a 4 s entre soltar el botón y oír el primer audio.</li>
+          <li><strong>Sin interrupciones:</strong> hablas por turnos, como un walkie-talkie.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="col-head yellow">Tiempo real <small>Live API</small></div>
+        <ul>
+          <li><strong>Un solo modelo nativo de audio</strong>, <code>{{ liveModel }}</code>, que escucha y habla él mismo.</li>
+          <li><strong>Un WebSocket abierto:</strong> el micrófono se envía en PCM de 16 kHz conforme hablas; el modelo empieza a procesar antes de que termines.</li>
+          <li><strong>El texto es opcional:</strong> llegan transcripciones de entrada y salida, pero el audio no pasa por ellas.</li>
+          <li><strong>Voz fija por sesión:</strong> se elige al conectar; no hay <code>style</code> por turno ni etiquetas inline, el modelo decide la entonación.</li>
+          <li><strong>Latencia:</strong> menos de un segundo desde que callas hasta el primer audio.</li>
+          <li><strong>Interrumpible:</strong> detecta cuándo hablas, se calla y retoma. Audio de salida en PCM de 24 kHz.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="compare-when">
+      <strong>Cuándo usar cada uno.</strong> Platiquemos cuando necesitas el texto intermedio, una voz y estilo distintos por respuesta, o integrar la voz en un flujo ya existente.
+      Tiempo real cuando lo que importa es la fluidez de una conversación hablada.
+    </p>
+  </section>
+
+  @if (live.setup(); as setup) {
+    <app-request-preview [body]="setup" title="Setup del WebSocket (ai.live.connect)" />
+  }
+</section>

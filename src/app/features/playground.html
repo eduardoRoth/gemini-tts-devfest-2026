@@ -4,6 +4,7 @@
     <button type="button" [class.active]="tab() === 'conversation'" (click)="setTab('conversation')">Conversación</button>
     <button type="button" [class.active]="tab() === 'interpret'" (click)="setTab('interpret')">Interpreta y habla</button>
     <button type="button" [class.active]="tab() === 'chat'" (click)="setTab('chat')">Platiquemos</button>
+    <button type="button" [class.active]="tab() === 'live'" (click)="setTab('live')">Tiempo real</button>
   </div>
 
   <div class="controls">
@@ -56,6 +57,7 @@
       @case ('conversation') { <app-conversation /> }
       @case ('interpret') { <app-interpret /> }
       @case ('chat') { <app-chat /> }
+      @case ('live') { <app-live /> }
     }
   </div>
   <app-results class="right" />
