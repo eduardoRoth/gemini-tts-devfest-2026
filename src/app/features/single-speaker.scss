@@ -12,8 +12,8 @@
   border: var(--stroke) solid var(--line); font-size: .9rem;
 }
 .vtabs {
-  display: flex; flex-wrap: wrap; gap: .3rem; padding: .3rem; margin-bottom: .7rem;
-  background: var(--surface-2); border: var(--stroke) solid var(--line); border-radius: 999px; width: fit-content; max-width: 100%;
+  display: flex; flex-wrap: wrap; gap: .4rem; padding: .5rem; margin-bottom: .8rem;
+  background: var(--surface-2); border: var(--stroke) solid var(--line); border-radius: 22px; width: fit-content; max-width: 100%;
 }
 .vtab {
   border: none; background: transparent; color: var(--muted); font-size: .85rem; padding: .4rem .9rem; border-radius: 999px;
