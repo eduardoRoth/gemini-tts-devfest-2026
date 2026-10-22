@@ -28,21 +28,34 @@
       <div class="result-head">
         <span class="badge" [class.multi]="r.kind === 'multi'">{{ r.kind === 'multi' ? 'conversación' : 'una voz' }}</span>
         @if (r.streamInfo; as si) { <span class="badge stream" title="Primer fragmento a los {{ si.firstChunkMs | number: '1.0-0' }} ms">streaming · {{ si.chunks }} fragmentos</span> }
-        <span class="label" [title]="r.label">{{ r.label }}</span>
         <time>{{ r.createdAt | date: 'HH:mm:ss' }}</time>
       </div>
+      <p class="label">{{ r.label }}</p>
       <audio controls preload="metadata" [src]="r.url" [autoplay]="first && !r.streamed"></audio>
-      <dl class="stats">
-        <div><dt>Latencia</dt><dd>{{ r.latencyMs | number: '1.0-0' }} ms</dd></div>
-        <div><dt>Audio</dt><dd>{{ r.seconds | number: '1.1-1' }} s</dd></div>
-        <div><dt>Tamaño</dt><dd>{{ r.bytes / 1024 | number: '1.0-0' }} KB</dd></div>
-        <div><dt>Frecuencia</dt><dd>{{ r.sampleRate / 1000 | number: '1.0-0' }} kHz</dd></div>
-        <div><dt>Modelo</dt><dd>{{ r.model }}</dd></div>
-        <div><dt>MIME</dt><dd>{{ r.mime }}</dd></div>
-      </dl>
       <div class="result-actions">
         <button type="button" (click)="download(r)">Descargar WAV</button>
         <button type="button" class="ghost" (click)="remove(r)">Quitar</button>
+      </div>
+      <div ngAccordionGroup class="details">
+        <h4 class="details-head">
+          <button type="button" ngAccordionTrigger [panel]="detailPanel" class="details-trigger">
+            <span>Detalles</span>
+            <span class="details-summary">{{ r.latencyMs | number: '1.0-0' }} ms · {{ r.seconds | number: '1.1-1' }} s · {{ r.bytes / 1024 | number: '1.0-0' }} KB</span>
+            <span class="chevron" aria-hidden="true">▾</span>
+          </button>
+        </h4>
+        <div ngAccordionPanel #detailPanel="ngAccordionPanel" class="details-panel">
+          <ng-template ngAccordionContent>
+            <dl class="stats">
+              <div><dt>Latencia</dt><dd>{{ r.latencyMs | number: '1.0-0' }} ms</dd></div>
+              <div><dt>Audio</dt><dd>{{ r.seconds | number: '1.1-1' }} s</dd></div>
+              <div><dt>Tamaño</dt><dd>{{ r.bytes / 1024 | number: '1.0-0' }} KB</dd></div>
+              <div><dt>Frecuencia</dt><dd>{{ r.sampleRate / 1000 | number: '1.0-0' }} kHz</dd></div>
+              <div><dt>Modelo</dt><dd>{{ r.model }}</dd></div>
+              <div><dt>MIME</dt><dd>{{ r.mime }}</dd></div>
+            </dl>
+          </ng-template>
+        </div>
       </div>
     </article>
   }

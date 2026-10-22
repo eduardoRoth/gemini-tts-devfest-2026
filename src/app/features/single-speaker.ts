@@ -59,7 +59,7 @@ export class SingleSpeaker {
   }
 
   protected async speak(): Promise<void> {
-    await this.tts.speak(this.body(), { kind: 'single', label: `${this.voice()} · ${this.text().slice(0, 48)}` });
+    await this.tts.speak(this.body(), { kind: 'single', label: `${this.voice()} · ${this.text().trim()}` });
   }
 
   /** Quick preview of a voice with a fixed phrase, handy when browsing the groups. */

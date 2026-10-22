@@ -1,10 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger } from '@angular/aria/accordion';
 import { GeminiTtsService, TtsResult } from '../core/gemini-tts.service';
 
 @Component({
   selector: 'app-results',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, AccordionGroup, AccordionTrigger, AccordionPanel, AccordionContent],
   templateUrl: './results.html',
   styleUrl: './results.scss',
 })
