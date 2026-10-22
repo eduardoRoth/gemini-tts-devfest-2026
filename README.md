@@ -9,7 +9,16 @@ npm install
 npm start
 ```
 
-Abre http://localhost:4200 y pulsa **Hablar**.
+Abre http://localhost:4200. La ruta por defecto es `/tutorial`, con la presentación de la charla; el demo interactivo está en `/playground`.
+
+## La presentación
+
+Las diapositivas viven en `deck/slides.md` y se escriben en markdown con [slide.ng](https://slide-ng.dev/), un port de Slidev a Angular. El tema está extraído en `deck/theme/` y lleva la capa de marca DevFest 2026 al final de `deck/theme/styles/index.css`.
+
+- `npm run deck:dev` abre el deck con recarga en vivo en http://localhost:4230, con vista de presentador y notas.
+- `npm run deck:build` genera el sitio estático en `public/deck/` con base `/deck/`. `npm start` y `npm run build` lo ejecutan solos, así que la ruta `/tutorial` siempre muestra la última versión.
+
+Dentro de la presentación: flechas para navegar, `o` para la vista general, `f` para pantalla completa. El último comentario HTML de cada diapositiva es la nota del presentador.
 
 ## API key
 
@@ -35,4 +44,8 @@ Las etiquetas inline (`<laugh>`, `<short pause>`, etc.) se mantienen en inglés 
 | `src/app/core/audio.utils.ts` | Decodificación base64, envoltura WAV para PCM crudo, reproductor de streaming sin cortes |
 | `src/app/core/catalog.ts` | Modelos, voces, presets y etiquetas expresivas |
 | `scripts/set-env.mjs` | Convierte `GEMINI_API_KEY` en `src/environments/environment.ts` antes de start/build |
-| `src/app/features/` | Los componentes de una voz, conversación, resultados y vista previa de la petición |
+| `deck/slides.md` | La presentación de la charla, en markdown |
+| `deck/theme/` | Tema de slide.ng con la capa de marca DevFest |
+| `src/app/features/tutorial.ts` | Ruta `/tutorial`: muestra el deck compilado en un iframe |
+| `src/app/features/playground.ts` | Ruta `/playground`: el demo interactivo |
+| `src/app/features/` | Una voz, conversación, resultados y vista previa de la petición |

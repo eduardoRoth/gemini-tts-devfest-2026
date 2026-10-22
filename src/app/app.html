@@ -1,6 +1,6 @@
 <div class="shell">
   <header class="topbar">
-    <div class="brand">
+    <a class="brand" routerLink="/tutorial">
       <svg class="gdg" viewBox="0 0 64 64" aria-hidden="true">
         <!-- GDG chevrons: red/blue on the left, green/yellow on the right -->
         <line x1="28" y1="16" x2="10" y2="32" stroke="#ea4335" stroke-width="12" stroke-linecap="round"/>
@@ -21,40 +21,13 @@
           <span class="pill mono">Angular</span>
         </div>
       </div>
-    </div>
+    </a>
 
-    <div class="controls">
-      <label class="control">
-        <span>Modelo</span>
-        <select [value]="settings.model()" (change)="settings.setModel($any($event.target).value)">
-          @for (m of settings.models; track m.id) {
-            <option [value]="m.id" [selected]="m.id === settings.model()">{{ m.label }}</option>
-          }
-        </select>
-      </label>
-      <span class="control status" [class.ok]="tts.hasKey" [class.missing]="!tts.hasKey">
-        <span>API key</span>
-        <span class="source">{{ tts.hasKey ? 'GEMINI_API_KEY cargada' : 'falta GEMINI_API_KEY' }}</span>
-      </span>
-    </div>
+    <nav class="tabs">
+      <a routerLink="/tutorial" routerLinkActive="active">Tutorial</a>
+      <a routerLink="/playground" routerLinkActive="active">Playground</a>
+    </nav>
   </header>
 
-  <nav class="tabs">
-    <button type="button" [class.active]="tab() === 'single'" (click)="setTab('single')">Una voz</button>
-    <button type="button" [class.active]="tab() === 'conversation'" (click)="setTab('conversation')">Conversación</button>
-  </nav>
-
-  <main class="layout">
-    <div class="left">
-      @switch (tab()) {
-        @case ('single') { <app-single-speaker /> }
-        @case ('conversation') { <app-conversation /> }
-      }
-    </div>
-    <app-results class="right" />
-  </main>
-
-  <footer class="foot">
-    El audio se genera desde el navegador contra <code>generativelanguage.googleapis.com</code> con la key de <code>GEMINI_API_KEY</code> incrustada al compilar. Es solo un demo: nunca envíes una key al navegador en producción.
-  </footer>
+  <router-outlet />
 </div>

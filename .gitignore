@@ -46,3 +46,7 @@ Thumbs.db
 # Local secrets and generated environment
 .env
 /src/environments/environment.ts
+
+# slide.ng deck: build cache and generated static site
+/deck/.slide-ng
+/public/deck

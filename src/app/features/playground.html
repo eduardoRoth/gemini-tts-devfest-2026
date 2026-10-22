@@ -1,0 +1,35 @@
+<div class="toolbar">
+  <div class="mode">
+    <button type="button" [class.active]="tab() === 'single'" (click)="setTab('single')">Una voz</button>
+    <button type="button" [class.active]="tab() === 'conversation'" (click)="setTab('conversation')">Conversación</button>
+  </div>
+
+  <div class="controls">
+    <label class="control">
+      <span>Modelo</span>
+      <select [value]="settings.model()" (change)="settings.setModel($any($event.target).value)">
+        @for (m of settings.models; track m.id) {
+          <option [value]="m.id" [selected]="m.id === settings.model()">{{ m.label }}</option>
+        }
+      </select>
+    </label>
+    <span class="control status" [class.ok]="tts.hasKey" [class.missing]="!tts.hasKey">
+      <span>API key</span>
+      <span class="source">{{ tts.hasKey ? 'GEMINI_API_KEY cargada' : 'falta GEMINI_API_KEY' }}</span>
+    </span>
+  </div>
+</div>
+
+<main class="layout">
+  <div class="left">
+    @switch (tab()) {
+      @case ('single') { <app-single-speaker /> }
+      @case ('conversation') { <app-conversation /> }
+    }
+  </div>
+  <app-results class="right" />
+</main>
+
+<footer class="foot">
+  El audio se genera desde el navegador contra <code>generativelanguage.googleapis.com</code> con la key de <code>GEMINI_API_KEY</code> incrustada al compilar. Es solo un demo: nunca envíes una key al navegador en producción.
+</footer>
