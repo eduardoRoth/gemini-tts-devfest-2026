@@ -46,9 +46,9 @@ export class Conversation {
     return [build(a.timbre), build(b.timbre)];
   });
 
-  protected readonly speakerOptions = computed<SelectOption[]>(() =>
-    this.speakers().map((s) => ({ value: s.name, label: s.name, hint: `${s.voice} · ${s.timbre}` })),
-  );
+  protected readonly speakerOptions = computed<SelectOption[]>(() => this.speakers().map((s) => ({ value: s.name, label: s.name })));
+  /** Tag just copied from the reference row, for a short "copiado" flash. */
+  protected readonly copied = signal<string | null>(null);
 
   protected setStream(on: boolean): void {
     this.stream.set(on);
@@ -92,17 +92,10 @@ export class Conversation {
     this.turns.update((ts) => ts.map((t, j) => (j === i ? { ...t, ...patch } : t)));
   }
 
-  protected insertTag(i: number, tag: string, area: HTMLTextAreaElement): void {
-    const t = this.turns()[i].text;
-    const start = area.selectionStart ?? t.length;
-    const end = area.selectionEnd ?? start;
-    const next = `${t.slice(0, start)}${start > 0 && t[start - 1] !== ' ' ? ' ' : ''}${tag} ${t.slice(end)}`;
-    this.updateTurn(i, { text: next });
-    queueMicrotask(() => {
-      area.focus();
-      const pos = start + tag.length + 2;
-      area.setSelectionRange(pos, pos);
-    });
+  protected async copyTag(tag: string): Promise<void> {
+    await navigator.clipboard.writeText(tag);
+    this.copied.set(tag);
+    setTimeout(() => this.copied.update((c) => (c === tag ? null : c)), 1200);
   }
 
   protected addTurn(): void {

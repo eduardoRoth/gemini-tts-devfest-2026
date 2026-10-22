@@ -9,6 +9,12 @@
   label { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 700; min-width: 0; small { font-weight: 400; color: var(--muted); margin-left: .3rem; } }
   label.wide { grid-column: span 2; }
 }
+.tag-ref {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-bottom: .6rem; padding: .5rem .7rem;
+  border: var(--stroke) solid var(--line-soft); border-radius: var(--radius-sm); background: var(--surface-2);
+  .tag-ref-label { font-size: .78rem; font-weight: 700; margin-right: .3rem; small { font-weight: 400; color: var(--muted); margin-left: .25rem; } }
+  .tag { font-family: var(--mono); font-size: .72rem; padding: .15rem .5rem; background: var(--p-blue); border-radius: 6px; border-width: 1.5px; min-width: 5.2rem; &:hover:not(:disabled) { background: var(--h-blue); } }
+}
 .turns { display: flex; flex-direction: column; gap: .45rem; align-items: flex-start; }
 .turn {
   width: 100%; padding: .45rem .6rem .5rem; border-radius: var(--radius-sm); border: var(--stroke) solid var(--line); background: var(--surface);
@@ -22,7 +28,5 @@
   .icon { margin-bottom: .2rem; &:hover:not(:disabled) { background: var(--p-red); } }
   .turn-label { display: block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; small { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: .25rem; } }
   .turn-field { display: flex; flex-direction: column; gap: .2rem; textarea { padding: .45rem .7rem; min-height: 2.6rem; } }
-  .turn-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; .tags-sep { color: var(--muted); margin: 0 .1rem; } }
-  .tag { font-family: var(--mono); font-size: .68rem; padding: .12rem .45rem; background: var(--p-blue); border-radius: 6px; border-width: 1.5px; &:hover:not(:disabled) { background: var(--h-blue); } }
 }
 @media (max-width: 760px) { .speakers { grid-template-columns: 1fr; } .speaker .speaker-fields { grid-template-columns: 1fr; } .speaker label.wide { grid-column: auto; } .turn .turn-head { flex-wrap: wrap; } .turn .turn-who { width: auto; flex: 1 1 100%; } }

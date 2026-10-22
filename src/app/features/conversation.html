@@ -30,6 +30,12 @@
 
   <div class="field">
     <span>Turnos <small>en orden; el modelo los lee seguidos como una sola conversación</small></span>
+    <div class="tag-ref">
+      <span class="tag-ref-label">Etiquetas que puedes escribir dentro del texto <small>clic para copiar</small></span>
+      @for (tag of tags; track tag.tag) {
+        <button type="button" class="tag" [title]="tag.hint" (click)="copyTag(tag.tag)">{{ copied() === tag.tag ? 'copiado' : tag.tag }}</button>
+      }
+    </div>
     <div class="turns">
       @for (t of turns(); track $index; let i = $index) {
         <article class="turn" [class.a]="speakerIndex(t.speaker) === 0" [class.b]="speakerIndex(t.speaker) === 1">
@@ -46,16 +52,10 @@
             <button type="button" class="icon" (click)="removeTurn(i)" title="Quitar turno" aria-label="Quitar turno {{ i + 1 }}">✕</button>
           </header>
 
-          <div class="turn-field">
-            <div class="turn-tags">
-              <span class="turn-label">Qué dice <small>se lee tal cual</small></span>
-              <span class="tags-sep">·</span>
-              @for (tag of tags; track tag.tag) {
-                <button type="button" class="tag" [title]="tag.hint" (click)="insertTag(i, tag.tag, area)">{{ tag.tag }}</button>
-              }
-            </div>
+          <label class="turn-field">
+            <span class="turn-label">Qué dice</span>
             <textarea #area rows="2" [value]="t.text" (input)="updateTurn(i, { text: area.value })" placeholder="Escribe la frase de este turno…"></textarea>
-          </div>
+          </label>
         </article>
       }
       <button type="button" class="chip" (click)="addTurn()">+ Agregar turno</button>
