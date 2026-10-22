@@ -13,13 +13,21 @@
 
   <div class="field voice-row">
     <label class="toggle">
-      <input type="checkbox" [checked]="random()" (change)="random.set($any($event.target).checked)" />
-      <span>Modo random: Gemini elige la voz y el resto de los detalles</span>
+      <input type="checkbox" [checked]="random()" (change)="setRandom($any($event.target).checked)" />
+      <span>Modo random: Gemini elige la voz en la primera respuesta y la mantiene toda la charla</span>
     </label>
-    <div class="voice-pick" [class.disabled]="random()">
-      <span class="pick-label">Voz con la que te responde</span>
-      <app-select [options]="voiceOptions" [(value)]="voice" label="Voz de respuesta" [stacked]="true" />
-    </div>
+    @if (random()) {
+      <div class="session-voice">
+        <span class="pick-label">Voz de esta charla</span>
+        @if (sessionVoice(); as sv) { <strong>{{ sv }}</strong> <small>elegida por Gemini · se mantiene hasta empezar de nuevo</small> }
+        @else { <span class="pending">se decide con tu primer mensaje</span> }
+      </div>
+    } @else {
+      <div class="voice-pick">
+        <span class="pick-label">Voz con la que te responde</span>
+        <app-select [options]="voiceOptions" [(value)]="voice" label="Voz de respuesta" [stacked]="true" />
+      </div>
+    }
   </div>
 
   <div class="talk">
@@ -58,7 +66,7 @@
           <span class="who">{{ m.role === 'user' ? 'Tú' : 'Gemini' }}</span>
           <p>{{ m.text }}</p>
           @if (m.role === 'model') {
-            <span class="meta">{{ random() ? m.voice : voice() }} · {{ m.style }}</span>
+            <span class="meta">{{ m.voice }} · {{ m.style }}</span>
           }
         </div>
       }

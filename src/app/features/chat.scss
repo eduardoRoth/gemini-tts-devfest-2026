@@ -1,6 +1,12 @@
 .suggest { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; padding: .6rem .9rem; border-radius: var(--radius-sm); background: var(--p-yellow); border: var(--stroke) solid var(--line); font-size: .88rem; span { flex: 1; } }
 .voice-row { display: flex; align-items: flex-end; gap: 1rem; flex-wrap: wrap; .toggle { padding-bottom: .6rem; } }
 .voice-pick { flex: 1; min-width: 260px; max-width: 420px; display: flex; flex-direction: column; gap: .3rem; transition: opacity .15s; .pick-label { font-size: .8rem; font-weight: 700; } &.disabled { opacity: .45; pointer-events: none; } }
+.session-voice {
+  flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: .3rem;
+  .pick-label { font-size: .8rem; font-weight: 700; }
+  strong { font-size: 1.05rem; } small { color: var(--muted); margin-left: .4rem; font-weight: 400; }
+  .pending { color: var(--muted); font-style: italic; }
+}
 .talk { display: flex; align-items: center; gap: 1.2rem; margin-top: 1.4rem; padding: 1rem; border: var(--stroke) dashed var(--line); border-radius: var(--radius); background: var(--surface-2); }
 .mic {
   width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; padding: 0; flex: none; touch-action: none; user-select: none;

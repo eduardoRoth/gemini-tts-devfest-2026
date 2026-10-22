@@ -25,6 +25,8 @@ export class Chat {
   protected readonly voiceOptions: SelectOption[] = VOICES.map((v) => ({ value: v.name, label: v.name, hint: `${v.timbre} · ${v.character} · ${v.note}` }));
   protected readonly voice = signal('Achird');
   protected readonly random = signal(false);
+  /** In random mode, the voice Gemini picked on the first reply; kept for the whole session. */
+  protected readonly sessionVoice = signal<string | null>(null);
   protected readonly messages = signal<ChatMessage[]>([]);
   protected readonly recording = signal(false);
   protected readonly seconds = signal(0);
@@ -102,24 +104,33 @@ export class Chat {
     }
     this.phase.set('thinking');
     const base64 = await toBase64(blob);
+    // Random only applies to the first reply; after that the session voice is fixed so it never flips mid-chat.
+    const fixed = this.random() ? this.sessionVoice() : this.voice();
     const reply = await this.text.chat({ base64, mime: type.split(';')[0] }, this.messages(), {
-      voice: this.random() ? null : this.voice(),
-      random: this.random(),
+      voice: fixed,
+      random: this.random() && !fixed,
     });
     if (!reply) {
       this.phase.set('idle');
       return;
     }
-    this.messages.update((m) => [...m, { role: 'user', text: reply.transcript }, { role: 'model', text: reply.reply, voice: reply.voice, style: reply.style }]);
+    if (this.random() && !this.sessionVoice()) this.sessionVoice.set(reply.voice);
+    const voice = this.random() ? (this.sessionVoice() ?? reply.voice) : this.voice();
+    this.messages.update((m) => [...m, { role: 'user', text: reply.transcript }, { role: 'model', text: reply.reply, voice, style: reply.style }]);
     this.phase.set('speaking');
-    const voice = this.random() ? reply.voice : this.voice();
     const body = this.tts.buildSingleBody({ model: this.settings.model(), text: reply.reply, style: reply.style, voice }, true);
     await this.tts.speak(body, { kind: 'single', label: `${voice} · ${reply.reply}` });
     this.phase.set('idle');
   }
 
+  protected setRandom(on: boolean): void {
+    this.random.set(on);
+    this.sessionVoice.set(null);
+  }
+
   protected clear(): void {
     this.messages.set([]);
+    this.sessionVoice.set(null);
   }
 }
 
