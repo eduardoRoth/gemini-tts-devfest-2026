@@ -34,33 +34,41 @@
   </div>
 
   <div class="field">
-    <span>Voz <small>30 voces en 5 familias · pulsa ▶ para escuchar una muestra</small></span>
+    <span>Voz <small>30 voces en 5 familias · ← → cambia de familia · pulsa ▶ para escuchar una muestra</small></span>
     @if (selected(); as v) {
       <div class="selected-voice">
         Elegida: <strong>{{ v.name }}</strong> · {{ v.timbre }} · {{ v.character }}. {{ v.note }}
       </div>
     }
-    @for (g of groups; track g.id) {
-      <section class="group">
-        <header class="group-head">
-          <h3>{{ g.label }}</h3>
-          <p>{{ g.description }} <em>{{ g.useFor }}</em></p>
-        </header>
-        <div class="voice-grid">
-          @for (v of g.voices; track v.name) {
-            <div class="voice" [class.selected]="voice() === v.name" (click)="voice.set(v.name)">
-              <div class="voice-row">
-                <span class="voice-name">{{ v.name }}</span>
-                <span class="timbre" [class.f]="v.timbre === 'femenina'" [class.m]="v.timbre === 'masculina'">{{ v.timbre === 'femenina' ? 'F' : 'M' }}</span>
-                <button type="button" class="play" [disabled]="busy()" (click)="preview(v.name); $event.stopPropagation()" title="Escuchar {{ v.name }}">▶</button>
-              </div>
-              <span class="voice-char">{{ v.character }}</span>
-              <span class="voice-note">{{ v.note }}</span>
+    <div ngTabs class="voice-tabs">
+      <div ngTabList class="vtabs" selectionMode="follow" [(selectedTab)]="activeGroup" aria-label="Familias de voz">
+        @for (g of groups; track g.id) {
+          <button type="button" ngTab [value]="g.id" class="vtab">
+            {{ g.label }} <span class="count">{{ g.voices.length }}</span>
+          </button>
+        }
+      </div>
+      @for (g of groups; track g.id) {
+        <div ngTabPanel [value]="g.id" class="vpanel">
+          <ng-template ngTabContent>
+            <p class="group-desc">{{ g.description }} <em>{{ g.useFor }}</em></p>
+            <div class="voice-grid">
+              @for (v of g.voices; track v.name) {
+                <div class="voice" [class.selected]="voice() === v.name" (click)="voice.set(v.name)">
+                  <div class="voice-row">
+                    <span class="voice-name">{{ v.name }}</span>
+                    <span class="timbre" [class.f]="v.timbre === 'femenina'" [class.m]="v.timbre === 'masculina'" [title]="'Voz ' + v.timbre">{{ v.timbre === 'femenina' ? 'F' : 'M' }}</span>
+                    <button type="button" class="play" [disabled]="busy()" (click)="preview(v.name); $event.stopPropagation()" title="Escuchar {{ v.name }}">▶</button>
+                  </div>
+                  <span class="voice-char">{{ v.character }}</span>
+                  <span class="voice-note">{{ v.note }}</span>
+                </div>
+              }
             </div>
-          }
+          </ng-template>
         </div>
-      </section>
-    }
+      }
+    </div>
   </div>
 
   <div class="actions">

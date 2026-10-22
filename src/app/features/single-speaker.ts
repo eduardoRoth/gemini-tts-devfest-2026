@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { GeminiTtsService } from '../core/gemini-tts.service';
-import { EXPRESSIVE_TAGS, STYLE_EXAMPLES, STYLE_PRESETS, VOICE_GROUPS, VOICES } from '../core/catalog';
+import { EXPRESSIVE_TAGS, STYLE_EXAMPLES, STYLE_PRESETS, VOICE_GROUPS, VOICES, VoiceGroupId } from '../core/catalog';
 import { SettingsStore } from '../core/settings.store';
+import { Tab, TabContent, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 import { RequestPreview } from './request-preview';
 
 @Component({
   selector: 'app-single-speaker',
-  imports: [RequestPreview],
+  imports: [RequestPreview, Tabs, TabList, Tab, TabPanel, TabContent],
   templateUrl: './single-speaker.html',
   styleUrl: './single-speaker.scss',
 })
@@ -30,6 +31,8 @@ export class SingleSpeaker {
   }
 
   protected readonly selected = computed(() => VOICES.find((v) => v.name === this.voice()));
+  /** Family tab in view. Starts on the family of the preselected voice. */
+  protected readonly activeGroup = signal<VoiceGroupId>(VOICES.find((v) => v.name === STYLE_PRESETS[0].voice)?.group ?? 'energetic');
 
   protected readonly body = computed(() =>
     this.tts.buildSingleBody(
