@@ -24,7 +24,7 @@ Dentro de la presentación: flechas para navegar, `o` para la vista general, `f`
 
 Consigue una key en https://aistudio.google.com/apikey. Copia `.env.example` a `.env` y define `GEMINI_API_KEY`, o expórtala en tu shell. `npm start` y `npm run build` ejecutan primero `scripts/set-env.mjs`, que escribe la key en `src/environments/environment.ts`. La variable del shell gana sobre `.env`. Ese archivo y `.env` están en `.gitignore`.
 
-La cabecera indica si la key se cargó. Si cambias la key tienes que reiniciar `npm start`, porque se incrusta al compilar. La key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
+Al abrir el playground la app hace una petición ligera a `/v1beta/models` para comprobar la key, y la píldora de la cabecera pasa a «válida» o «rechazada» con el motivo. Las keys válidas empiezan por `AIza`; un token de OAuth o de `gcloud` no sirve. Si cambias la key tienes que reiniciar `npm start`, porque se incrusta al compilar. La key termina en el navegador y cada petición va directo a `generativelanguage.googleapis.com`. Para un demo en vivo está bien; en producción la key va en un servidor.
 
 ## Qué muestra el demo
 

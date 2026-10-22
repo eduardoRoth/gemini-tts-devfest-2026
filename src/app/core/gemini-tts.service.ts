@@ -3,6 +3,7 @@ import { environment } from '../../environments/environment';
 import { base64ToBytes, PcmStreamPlayer, pcm16ToWav, toWavBlob } from './audio.utils';
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+const MODELS_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export interface SpeechTurn {
   speaker?: string;
@@ -59,6 +60,30 @@ export class GeminiTtsService {
   /** Key baked in at build time from GEMINI_API_KEY (see scripts/set-env.mjs). */
   readonly apiKey = environment.geminiApiKey;
   readonly hasKey = !!this.apiKey;
+  /** Result of a cheap GET /models made on startup to prove the key works before the demo starts. */
+  readonly keyState = signal<'missing' | 'checking' | 'valid' | 'invalid'>(this.hasKey ? 'checking' : 'missing');
+  readonly keyError = signal<string | null>(null);
+
+  constructor() {
+    if (this.hasKey) void this.validateKey();
+  }
+
+  async validateKey(): Promise<void> {
+    this.keyState.set('checking');
+    try {
+      const res = await fetch(`${MODELS_ENDPOINT}?pageSize=1`, { headers: { 'x-goog-api-key': this.apiKey } });
+      if (res.ok) {
+        this.keyState.set('valid');
+        this.keyError.set(null);
+      } else {
+        this.keyState.set('invalid');
+        this.keyError.set(await this.describeError(res));
+      }
+    } catch (e) {
+      this.keyState.set('invalid');
+      this.keyError.set(e instanceof Error ? e.message : String(e));
+    }
+  }
   readonly history = signal<TtsResult[]>([]);
   readonly busy = signal(false);
   readonly error = signal<string | null>(null);

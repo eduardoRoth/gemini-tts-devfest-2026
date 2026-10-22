@@ -13,12 +13,26 @@
         }
       </select>
     </label>
-    <span class="control status" [class.ok]="tts.hasKey" [class.missing]="!tts.hasKey">
+    <span class="control status" [class.ok]="tts.keyState() === 'valid'" [class.missing]="tts.keyState() === 'missing' || tts.keyState() === 'invalid'" [title]="tts.keyError() ?? ''">
       <span>API key</span>
-      <span class="source">{{ tts.hasKey ? 'GEMINI_API_KEY cargada' : 'falta GEMINI_API_KEY' }}</span>
+      <span class="source">
+        @switch (tts.keyState()) {
+          @case ('missing') { falta GEMINI_API_KEY }
+          @case ('checking') { comprobando… }
+          @case ('valid') { GEMINI_API_KEY válida }
+          @case ('invalid') { GEMINI_API_KEY rechazada }
+        }
+      </span>
     </span>
   </div>
 </div>
+
+@if (tts.keyState() === 'invalid') {
+  <div class="key-error">
+    <strong>Google rechazó la key de <code>GEMINI_API_KEY</code>:</strong> {{ tts.keyError() }}
+    <span>Las keys de la Gemini API se crean en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> y empiezan por <code>AIza</code>. Tras cambiar <code>.env</code>, reinicia <code>npm start</code>.</span>
+  </div>
+}
 
 <main class="layout">
   <div class="left">

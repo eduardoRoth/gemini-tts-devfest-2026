@@ -35,4 +35,11 @@ export const environment = {
 };
 `,
 );
-console.log(`[set-env] GEMINI_API_KEY ${apiKey ? 'found' : 'not set'} → src/environments/environment.ts`);
+const source = process.env.GEMINI_API_KEY ? 'shell' : fromDotEnv.GEMINI_API_KEY ? '.env' : 'none';
+console.log(`[set-env] GEMINI_API_KEY ${apiKey ? `found (${source}, ${apiKey.length} chars)` : 'not set'} → src/environments/environment.ts`);
+if (apiKey && !/^AIza[0-9A-Za-z_-]{30,}$/.test(apiKey)) {
+  console.warn(
+    '[set-env] WARNING: this does not look like a Gemini API key. Keys from https://aistudio.google.com/apikey start with "AIza". ' +
+      'OAuth tokens, gcloud access tokens and Cloud console keys of other kinds are rejected with 401.',
+  );
+}
