@@ -18,8 +18,16 @@
     </div>
   </div>
 
-  <div class="field">
-    <span>Estilo <small>speech_metadata.style</small></span>
+  <div ngAccordionGroup multiExpandable class="advanced">
+    <h3 class="acc-head">
+      <button type="button" ngAccordionTrigger [panel]="stylePanel" [(expanded)]="styleOpen" class="acc-trigger">
+        <span class="acc-title">Estilo <small>speech_metadata.style</small></span>
+        <span class="acc-summary">{{ style().trim() || 'sin estilo, lectura neutra' }}</span>
+        <span class="acc-chevron" aria-hidden="true">▾</span>
+      </button>
+    </h3>
+    <div ngAccordionPanel #stylePanel="ngAccordionPanel" class="acc-panel">
+      <ng-template ngAccordionContent>
     <input type="text" [value]="style()" (input)="style.set($any($event.target).value)" placeholder="p. ej. alegre y entusiasta" />
     <p class="help">
       Describe en lenguaje natural <strong>cómo</strong> debe sonar durante todo el texto: la emoción (alegre, triste, nervioso),
@@ -31,15 +39,20 @@
         <button type="button" class="chip" (click)="style.set(e.style)"><b>{{ e.label }}:</b> {{ e.style }}</button>
       }
     </div>
-  </div>
+        </ng-template>
+    </div>
 
-  <div class="field">
-    <span>Voz <small>30 voces en 5 familias · ← → cambia de familia · pulsa ▶ para escuchar una muestra</small></span>
-    @if (selected(); as v) {
-      <div class="selected-voice">
-        Elegida: <strong>{{ v.name }}</strong> · {{ v.timbre }} · {{ v.character }}. {{ v.note }}
-      </div>
-    }
+    <h3 class="acc-head">
+      <button type="button" ngAccordionTrigger [panel]="voicePanel" [(expanded)]="voiceOpen" class="acc-trigger">
+        <span class="acc-title">Voz <small>30 voces en 5 familias</small></span>
+        <span class="acc-summary">
+          @if (selected(); as v) { <strong>{{ v.name }}</strong> · {{ v.timbre }} · {{ v.character }} } @else { {{ voice() }} }
+        </span>
+        <span class="acc-chevron" aria-hidden="true">▾</span>
+      </button>
+    </h3>
+    <div ngAccordionPanel #voicePanel="ngAccordionPanel" class="acc-panel">
+      <ng-template ngAccordionContent>
     <div ngTabs class="voice-tabs">
       <div ngTabList class="vtabs" selectionMode="follow" [(selectedTab)]="activeGroup" aria-label="Familias de voz">
         @for (g of groups; track g.id) {
@@ -68,6 +81,8 @@
           </ng-template>
         </div>
       }
+    </div>
+        </ng-template>
     </div>
   </div>
 
