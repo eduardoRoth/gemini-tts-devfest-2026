@@ -8,7 +8,7 @@
 .plan-speakers { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .6rem; }
 .speaker-pill { padding: .15rem .6rem; border-radius: 999px; border: 1.5px solid var(--black); font-size: .8rem; font-weight: 700; background: var(--surface); &.a { background: var(--p-blue); } &.b { background: var(--p-green); } }
 .plan-turns {
-  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .35rem;
+  margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .35rem; max-height: 40vh; overflow-y: auto;
   li { display: grid; grid-template-columns: 110px 1fr; gap: .1rem .6rem; padding: .45rem .6rem; border-radius: 10px; background: var(--surface); border-left: 6px solid var(--line-soft); font-size: .88rem; }
   li.a { border-left-color: var(--blue); } li.b { border-left-color: var(--green); }
   .who { font-weight: 700; } .what { } .how { grid-column: 2; color: var(--muted); font-size: .78rem; font-style: italic; }

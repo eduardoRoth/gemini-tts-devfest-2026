@@ -52,7 +52,7 @@
   @if (text.error(); as err) { <div class="error">{{ err }}</div> }
 
   @if (messages().length) {
-    <div class="thread">
+    <div class="thread" #thread>
       @for (m of messages(); track $index) {
         <div class="msg" [class.user]="m.role === 'user'" [class.model]="m.role === 'model'">
           <span class="who">{{ m.role === 'user' ? 'Tú' : 'Gemini' }}</span>

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { GeminiTtsService } from '../core/gemini-tts.service';
 import { ChatMessage, GeminiTextService, TEXT_MODEL } from '../core/gemini-text.service';
 import { VOICES } from '../core/catalog';
@@ -33,6 +33,8 @@ export class Chat {
   protected readonly busy = computed(() => this.text.busy() || this.tts.busy());
   protected readonly usingLite = computed(() => this.settings.model() === LITE_TTS);
 
+  private readonly thread = viewChild<ElementRef<HTMLElement>>('thread');
+
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -44,6 +46,12 @@ export class Chat {
     inject(DestroyRef).onDestroy(() => {
       this.stopRecording();
       this.tts.streamArmed.set(false);
+    });
+    // Scroll the thread to the newest message whenever the list changes.
+    afterRenderEffect(() => {
+      this.messages();
+      const el = this.thread()?.nativeElement;
+      if (el) el.scrollTop = el.scrollHeight;
     });
   }
 

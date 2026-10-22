@@ -12,7 +12,7 @@
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .talk-status { font-size: .95rem; line-height: 1.45; .mono { font-family: var(--mono); } }
 .error { margin-top: 1rem; padding: .7rem .9rem; border-radius: var(--radius-sm); background: var(--p-red); border: var(--stroke) solid var(--red); font-size: .9rem; font-weight: 600; }
-.thread { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .5rem; }
+.thread { margin-top: 1.2rem; display: flex; flex-direction: column; gap: .5rem; max-height: 42vh; overflow-y: auto; padding: .2rem; scroll-behavior: smooth; }
 .msg {
   max-width: 85%; padding: .55rem .85rem; border-radius: 14px; border: var(--stroke) solid var(--line);
   p { margin: .15rem 0 0; font-size: .95rem; }
