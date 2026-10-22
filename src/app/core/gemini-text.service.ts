@@ -157,7 +157,7 @@ Catálogo de voces:
 ${VOICE_CATALOG}`,
       input: steps,
       response_format: { type: 'text', mime_type: 'application/json', schema: REPLY_SCHEMA },
-      generation_config: { thinking_level: 'minimal' },
+      generation_config: { thinking_level: 'low' },
     };
     return this.call<ChatReply>(body, { redactAudio: true });
   }
