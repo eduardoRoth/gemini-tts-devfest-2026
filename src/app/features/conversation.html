@@ -14,13 +14,13 @@
               <span>Nombre</span>
               <input type="text" [value]="s.name" (input)="setSpeaker(i === 0 ? 0 : 1, { name: $any($event.target).value })" placeholder="p. ej. Ana" />
             </label>
-            <label>
+            <div class="seg-field">
               <span>Sexo de la voz</span>
-              <app-select [options]="timbreOptions" [value]="s.timbre" (valueChange)="setSpeaker(i === 0 ? 0 : 1, { timbre: $any($event) })" label="Sexo de la voz del hablante {{ i + 1 }}" />
-            </label>
+              <app-segmented [options]="timbreOptions" [value]="s.timbre" (valueChange)="setSpeaker(i === 0 ? 0 : 1, { timbre: $any($event) })" label="Sexo de la voz del hablante {{ i + 1 }}" />
+            </div>
             <label class="wide">
               <span>Voz <small>{{ voiceOptions()[i].length }} disponibles</small></span>
-              <app-select [options]="voiceOptions()[i]" [value]="s.voice" (valueChange)="setSpeaker(i === 0 ? 0 : 1, { voice: $event })" label="Voz del hablante {{ i + 1 }}" />
+              <app-select [options]="voiceOptions()[i]" [value]="s.voice" (valueChange)="setSpeaker(i === 0 ? 0 : 1, { voice: $event })" label="Voz del hablante {{ i + 1 }}" [stacked]="true" />
             </label>
           </div>
         </div>

@@ -4,7 +4,8 @@
   border: var(--stroke) solid var(--line); border-left-width: 10px;
   &.a { background: var(--p-blue); border-left-color: var(--blue); }
   &.b { background: var(--p-green); border-left-color: var(--green); }
-  .speaker-fields { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .5rem; }
+  .speaker-fields { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: .4rem .6rem; }
+  .seg-field { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 700; }
   label { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; font-weight: 700; min-width: 0; small { font-weight: 400; color: var(--muted); margin-left: .3rem; } }
   label.wide { grid-column: span 2; }
 }

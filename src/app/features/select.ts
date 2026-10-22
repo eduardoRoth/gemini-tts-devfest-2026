@@ -24,6 +24,7 @@ export interface SelectOption {
       [(expanded)]="expanded"
       [preserveContent]="true"
       class="select"
+      [class.stacked]="stacked()"
       [class.open]="expanded()"
       [attr.aria-label]="label()"
     >
@@ -58,7 +59,7 @@ export interface SelectOption {
             (keydown.space)="commit()"
           >
             @for (o of options(); track o.value) {
-              <div ngOption [value]="o.value" [label]="o.label" class="option">
+              <div ngOption [value]="o.value" [label]="o.label" class="option" [class.stacked]="stacked()">
                 <span class="opt-label">{{ o.label }}</span>
                 @if (o.hint) { <span class="opt-hint">{{ o.hint }}</span> }
               </div>
@@ -78,6 +79,10 @@ export interface SelectOption {
       &[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
     }
     .select-value { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .45rem; overflow: hidden; }
+    .stacked .select-value, .option.stacked { flex-direction: column; align-items: stretch; gap: .05rem; }
+    .stacked .opt-hint, .option.stacked .opt-hint { font-size: .78rem; line-height: 1.3; }
+    .option.stacked .opt-hint { white-space: normal; }
+    .select.stacked { padding: .45rem .8rem; }
     .opt-label { font-weight: 700; white-space: nowrap; }
     .opt-hint { color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .placeholder { color: #9aa0a6; }
@@ -100,6 +105,8 @@ export class Select {
   readonly value = model<string>('');
   readonly label = input('');
   readonly placeholder = input('Elegir…');
+  /** Show the hint as a subtitle under the label instead of inline. */
+  readonly stacked = input(false);
 
   protected readonly expanded = signal(false);
   protected readonly selectedValues = linkedSignal<string[]>(() => (this.value() ? [this.value()] : []));

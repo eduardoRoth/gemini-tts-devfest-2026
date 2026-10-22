@@ -4,6 +4,7 @@ import { CONVERSATION_PRESETS, EXPRESSIVE_TAGS, VOICES, Voice } from '../core/ca
 import { SettingsStore } from '../core/settings.store';
 import { RequestPreview } from './request-preview';
 import { Select, SelectOption } from './select';
+import { Segmented, SegmentOption } from './segmented';
 
 type Timbre = Voice['timbre'];
 
@@ -15,7 +16,7 @@ interface Speaker {
 
 @Component({
   selector: 'app-conversation',
-  imports: [RequestPreview, Select],
+  imports: [RequestPreview, Select, Segmented],
   templateUrl: './conversation.html',
   styleUrl: './conversation.scss',
 })
@@ -24,9 +25,9 @@ export class Conversation {
   protected readonly settings = inject(SettingsStore);
   protected readonly tags = EXPRESSIVE_TAGS;
 
-  protected readonly timbreOptions: SelectOption[] = [
-    { value: 'femenina', label: 'Femenina', hint: 'voces F' },
-    { value: 'masculina', label: 'Masculina', hint: 'voces M' },
+  protected readonly timbreOptions: SegmentOption[] = [
+    { value: 'masculina', label: 'M', title: 'Voz masculina' },
+    { value: 'femenina', label: 'F', title: 'Voz femenina' },
   ];
 
   protected readonly speakers = signal<[Speaker, Speaker]>([
