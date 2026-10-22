@@ -1,4 +1,5 @@
 import { Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { GeminiLiveService, LIVE_MODEL } from '../core/gemini-live.service';
 import { TEXT_MODEL } from '../core/gemini-text.service';
 import { VOICES } from '../core/catalog';
@@ -10,7 +11,7 @@ const SYSTEM = `Eres una asistente de voz simpática en una charla de DevFest Mo
 /** One WebSocket, audio both ways: the Live model listens while you talk and answers with its own voice. */
 @Component({
   selector: 'app-live',
-  imports: [RequestPreview, Select],
+  imports: [RequestPreview, Select, DecimalPipe],
   templateUrl: './live.html',
   styleUrl: './live.scss',
 })

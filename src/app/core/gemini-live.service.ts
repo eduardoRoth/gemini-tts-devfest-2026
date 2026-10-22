@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { GoogleGenAI, Modality, type LiveServerMessage, type Session } from '@google/genai';
 import { GeminiTtsService } from './gemini-tts.service';
-import { PcmStreamPlayer, base64ToBytes } from './audio.utils';
+import { PcmStreamPlayer, base64ToBytes, pcm16ToWav } from './audio.utils';
 
 /** Native-audio Live model: it listens and speaks itself over one WebSocket. */
 export const LIVE_MODEL = 'gemini-3.8-live';
@@ -15,6 +15,9 @@ export interface LiveMessage {
   text: string;
   /** For model turns: ms between the end of your speech and the first audio chunk. */
   latencyMs?: number;
+  /** For model turns: the spoken answer as a WAV, playable after hanging up. */
+  audioUrl?: string;
+  seconds?: number;
 }
 
 /** AudioWorklet that forwards mono Float32 frames to the main thread in ~100 ms batches. */
@@ -60,6 +63,8 @@ export class GeminiLiveService {
   private player: PcmStreamPlayer | null = null;
   private lastUserSpeechAt = 0;
   private turnFirstAudioSeen = false;
+  /** Raw 24 kHz PCM of the model turn in progress, kept so it can be replayed later. */
+  private turnPcm: Uint8Array[] = [];
 
   async connect(voice: string, systemInstruction: string): Promise<void> {
     if (this.session) return;
@@ -162,9 +167,14 @@ export class GeminiLiveService {
     if (!sc) return;
 
     if (sc.interrupted) {
-      // You talked over the model: drop the queued audio and start fresh.
+      // You talked over the model: drop the queued audio, keep what was already said as a clip.
       this.resetPlayer();
       this.speaking.set(false);
+      const partial = this.liveModelText().trim();
+      const clip = this.finishTurnAudio(partial);
+      if (clip) this.messages.update((ms) => [...ms, { role: 'model', text: partial ? `${partial} …` : '(interrumpida)', latencyMs: this.stats().lastLatencyMs, ...clip }]);
+      this.liveModelText.set('');
+      this.turnFirstAudioSeen = false;
     }
     if (sc.inputTranscription?.text) {
       this.liveUserText.update((t) => t + sc.inputTranscription!.text);
@@ -184,17 +194,20 @@ export class GeminiLiveService {
         this.liveUserText.set('');
       }
       this.speaking.set(true);
-      this.player?.push(base64ToBytes(audio));
+      const bytes = base64ToBytes(audio);
+      this.turnPcm.push(bytes);
+      this.player?.push(bytes);
       this.stats.update((s) => ({ ...s, audioChunks: s.audioChunks + 1 }));
     }
 
     if (sc.turnComplete) {
       const modelText = this.liveModelText().trim();
       const userText = this.liveUserText().trim();
+      const clip = this.finishTurnAudio(modelText);
       this.messages.update((ms) => [
         ...ms,
         ...(userText ? [{ role: 'user' as const, text: userText }] : []),
-        ...(modelText ? [{ role: 'model' as const, text: modelText, latencyMs: this.stats().lastLatencyMs }] : []),
+        ...(modelText || clip ? [{ role: 'model' as const, text: modelText, latencyMs: this.stats().lastLatencyMs, ...clip }] : []),
       ]);
       this.liveUserText.set('');
       this.liveModelText.set('');
@@ -205,6 +218,40 @@ export class GeminiLiveService {
     }
   }
 
+  /** Wrap the turn's PCM in a WAV, add it to the results panel and return what the thread needs. */
+  private finishTurnAudio(text: string): { audioUrl: string; seconds: number } | null {
+    const chunks = this.turnPcm;
+    this.turnPcm = [];
+    const total = chunks.reduce((n, c) => n + c.length, 0);
+    if (total === 0) return null;
+    const pcm = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) {
+      pcm.set(c, off);
+      off += c.length;
+    }
+    return this.storeClip(pcm, text);
+  }
+
+  private storeClip(pcm: Uint8Array, text: string): { audioUrl: string; seconds: number } {
+    const wav = pcm16ToWav(pcm, OUT_RATE);
+    const blob = new Blob([wav as BlobPart], { type: 'audio/wav' });
+    const seconds = pcm.length / (OUT_RATE * 2);
+    const voice = (this.setup() as { config?: { speechConfig?: { voiceConfig?: { prebuiltVoiceConfig?: { voiceName?: string } } } } })?.config?.speechConfig?.voiceConfig?.prebuiltVoiceConfig?.voiceName ?? 'Live';
+    const result = this.tts.addClip({
+      kind: 'single',
+      label: `En vivo · ${voice} · ${text || '(sin transcripción)'}`,
+      blob,
+      mime: `audio/pcm;rate=${OUT_RATE}`,
+      sampleRate: OUT_RATE,
+      seconds,
+      latencyMs: this.stats().lastLatencyMs,
+      model: LIVE_MODEL,
+      request: this.setup(),
+    });
+    return { audioUrl: result.url, seconds };
+  }
+
   private resetPlayer(): void {
     void this.player?.close();
     this.player = new PcmStreamPlayer(OUT_RATE);
@@ -212,6 +259,10 @@ export class GeminiLiveService {
 
   private async teardown(): Promise<void> {
     this.session = null;
+    const partial = this.liveModelText().trim();
+    const clip = this.finishTurnAudio(partial);
+    if (clip) this.messages.update((ms) => [...ms, { role: 'model', text: partial, latencyMs: this.stats().lastLatencyMs, ...clip }]);
+    this.liveModelText.set('');
     this.micStream?.getTracks().forEach((t) => t.stop());
     this.micStream = null;
     await this.micCtx?.close().catch(() => undefined);

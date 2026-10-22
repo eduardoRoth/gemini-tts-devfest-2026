@@ -24,6 +24,7 @@
 .msg {
   max-width: 85%; padding: .55rem .85rem; border-radius: 14px; border: var(--stroke) solid var(--line);
   p { margin: .15rem 0 0; font-size: .95rem; }
+  audio { display: block; width: 100%; min-width: 260px; height: 32px; margin-top: .4rem; }
   .who { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
   .meta { display: block; margin-top: .25rem; font-size: .75rem; color: var(--muted); font-family: var(--mono); }
   &.user { align-self: flex-end; background: var(--p-blue); border-bottom-right-radius: 4px; }

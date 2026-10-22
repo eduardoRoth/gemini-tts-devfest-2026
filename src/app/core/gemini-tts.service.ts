@@ -117,6 +117,28 @@ export class GeminiTtsService {
   /** Progress text while streaming (chunks received, seconds buffered). */
   readonly streamStatus = signal<string | null>(null);
 
+  /** Add a clip produced elsewhere (e.g. a Live API turn) to the results history. */
+  addClip(clip: { kind: 'single' | 'multi'; label: string; blob: Blob; mime: string; sampleRate: number; seconds: number; latencyMs: number; model: string; request: unknown }): TtsResult {
+    const result: TtsResult = {
+      id: crypto.randomUUID(),
+      kind: clip.kind,
+      label: clip.label,
+      model: clip.model,
+      blob: clip.blob,
+      url: URL.createObjectURL(clip.blob),
+      mime: clip.mime,
+      sampleRate: clip.sampleRate,
+      seconds: clip.seconds,
+      bytes: clip.blob.size,
+      latencyMs: clip.latencyMs,
+      streamed: true,
+      request: clip.request,
+      createdAt: new Date(),
+    };
+    this.history.update((h) => [result, ...h]);
+    return result;
+  }
+
   /** Build the exact JSON the API receives. Shown in the UI for the talk. */
   buildSingleBody(req: SingleSpeakerRequest, stream = false): InteractionsBody {
     const item: ContentItem = { type: 'text', text: req.text };

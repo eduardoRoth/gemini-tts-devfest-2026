@@ -22,7 +22,10 @@
     <div class="orb" aria-hidden="true"></div>
     <div class="stage-text">
       @switch (live.state()) {
-        @case ('idle') { <strong>Desconectado.</strong> Elige una voz y pulsa Conectar. El micrófono queda abierto mientras dure la sesión. }
+        @case ('idle') {
+          @if (live.messages().length) { <strong>Sesión terminada.</strong> Las respuestas quedan abajo y en Resultados para volver a escucharlas. Conecta de nuevo para otra charla. }
+          @else { <strong>Desconectado.</strong> Elige una voz y pulsa Conectar. El micrófono queda abierto mientras dure la sesión. }
+        }
         @case ('connecting') { <strong>Abriendo el WebSocket…</strong> y pidiendo permiso de micrófono. }
         @case ('live') {
           @if (live.speaking()) { <strong>Gemini está hablando.</strong> Puedes interrumpir: si hablas encima, se calla y te escucha. }
@@ -57,7 +60,10 @@
         <div class="msg" [class.user]="m.role === 'user'" [class.model]="m.role === 'model'">
           <span class="who">{{ m.role === 'user' ? 'Tú' : 'Gemini' }}</span>
           <p>{{ m.text }}</p>
-          @if (m.latencyMs) { <span class="meta">primer audio a los {{ m.latencyMs }} ms</span> }
+          @if (m.audioUrl) { <audio controls preload="metadata" [src]="m.audioUrl"></audio> }
+          @if (m.latencyMs || m.seconds) {
+            <span class="meta">@if (m.latencyMs) { primer audio a los {{ m.latencyMs }} ms }@if (m.latencyMs && m.seconds) { · }@if (m.seconds) { {{ m.seconds | number: '1.1-1' }} s }</span>
+          }
         </div>
       }
       @if (live.liveUserText()) {
