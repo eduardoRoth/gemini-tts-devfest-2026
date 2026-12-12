@@ -41,6 +41,10 @@ export class Chat {
   private chunks: Blob[] = [];
   private timer: ReturnType<typeof setInterval> | null = null;
   private stream: MediaStream | null = null;
+  /** True while getUserMedia is pending, so a second press does not open another mic. */
+  private opening = false;
+  /** True from press to release, including while the mic is still opening. */
+  private pressed = false;
 
   constructor() {
     // This mode always streams, so the results panel can say so; leaving the tab clears the notice.
@@ -63,14 +67,25 @@ export class Chat {
 
   /** Pointer down on the mic: start recording. */
   async startRecording(): Promise<void> {
-    if (this.recording() || this.busy()) return;
+    if (this.opening || this.recording() || this.busy()) return;
+    this.opening = true;
+    this.pressed = true;
     this.micError.set(null);
+    let stream: MediaStream;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
       this.micError.set('No se pudo acceder al micrófono. Revisa los permisos del navegador.');
       return;
+    } finally {
+      this.opening = false;
     }
+    if (!this.pressed) {
+      // Released before the mic opened (a quick tap, or the permission prompt took the click): nothing to send.
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    this.stream = stream;
     const mime = pickMime();
     this.recorder = mime ? new MediaRecorder(this.stream, { mimeType: mime }) : new MediaRecorder(this.stream);
     this.chunks = [];
@@ -87,6 +102,7 @@ export class Chat {
 
   /** Pointer up or leaving the button: stop and send. */
   stopRecording(): void {
+    this.pressed = false;
     if (!this.recording()) return;
     this.recording.set(false);
     if (this.timer) clearInterval(this.timer);
